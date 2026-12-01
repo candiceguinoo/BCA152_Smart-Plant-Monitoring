@@ -1,6 +1,11 @@
 #include "sensor_hal.h"
 #include "sensors_config.h"
 #include "esp_timer.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static const char *TAG = "sensor_hal";
 
 static int64_t uptime_now_s(void)
 {
@@ -47,6 +52,63 @@ void sensor_hal_read(sensor_sample_t *out)
     out->uptime_s = uptime_now_s();
 }
 
-#else
-#error "Real sensor backend is added in a later step"
+void sensor_hal_calibration_loop(void)
+{
+    ESP_LOGE(TAG, "calibration needs real sensors: set SENSOR_USE_SIM to 0");
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(1000));
+    }
+}
+
+#else /* real hardware */
+
+#include "adc_soil.h"
+
+void sensor_hal_init(void)
+{
+    if (!adc_soil_init()) {
+        ESP_LOGE(TAG, "ADC init failed");
+    }
+}
+
+void sensor_hal_read(sensor_sample_t *out)
+{
+    int raw = 0;
+    if (!adc_soil_read_avg(&raw)) {
+        ESP_LOGE(TAG, "ADC read failed");
+        raw = 0;                           /* 0 is rejected as invalid by the monitor */
+    }
+    out->raw_adc = raw;
+
+    /* DHT11 driver arrives in the next step. Until then it is reported as failed,
+     * never as a made-up value. */
+    out->dht_ok = false;
+    out->temp_c = 0;
+    out->rh_pct = 0;
+    out->uptime_s = uptime_now_s();
+}
+
+void sensor_hal_calibration_loop(void)
+{
+    int min_raw = 4095;
+    int max_raw = 0;
+
+    ESP_LOGI(TAG, "CALIBRATION MODE: set the knob to each reference position and note the raw value");
+    for (;;) {
+        int raw;
+        if (adc_soil_read_avg(&raw)) {
+            if (raw < min_raw) {
+                min_raw = raw;
+            }
+            if (raw > max_raw) {
+                max_raw = raw;
+            }
+            ESP_LOGI(TAG, "raw=%d (avg of %d) min=%d max=%d", raw, ADC_SOIL_SAMPLES, min_raw, max_raw);
+        } else {
+            ESP_LOGE(TAG, "ADC read failed");
+        }
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}
+
 #endif

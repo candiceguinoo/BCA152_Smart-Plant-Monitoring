@@ -14,3 +14,6 @@ typedef struct {
 
 void sensor_hal_init(void);
 void sensor_hal_read(sensor_sample_t *out);
+
+/* Calibration mode: logs the averaged raw ADC value twice a second. Never returns. */
+void sensor_hal_calibration_loop(void);

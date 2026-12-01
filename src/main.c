@@ -12,6 +12,7 @@
 #include "freertos/queue.h"
 #include "esp_log.h"
 #include "sensor_hal.h"
+#include "sensors_config.h"
 #include "app_types.h"
 #include "status_store.h"
 #include "sensor_task.h"
@@ -29,6 +30,10 @@ void app_main(void)
 
     status_store_init();
     sensor_hal_init();
+
+#if SENSOR_CALIBRATION_MODE
+    sensor_hal_calibration_loop();      /* never returns */
+#endif
 
     QueueHandle_t sensor_q = xQueueCreate(SENSOR_QUEUE_LEN, sizeof(sensor_sample_t));
     QueueHandle_t notify_q = xQueueCreate(NOTIFY_QUEUE_LEN, sizeof(event_msg_t));
