@@ -1,0 +1,24 @@
+I (72289) sensor_hal: raw=2797 (avg of 16) min=2771 max=4095
+I (72789) sensor_hal: raw=2834 (avg of 16) min=2771 max=4095
+I (73289) sensor_hal: raw=2862 (avg of 16) min=2771 max=4095
+I (73789) sensor_hal: raw=2872 (avg of 16) min=2771 max=4095
+I (74289) sensor_hal: raw=2874 (avg of 16) min=2771 max=4095
+I (74789) sensor_hal: raw=2875 (avg of 16) min=2771 max=4095
+I (75289) sensor_hal: raw=2874 (avg of 16) min=2771 max=4095
+I (75789) sensor_hal: raw=2874 (avg of 16) min=2771 max=4095
+I (76289) sensor_hal: raw=2875 (avg of 16) min=2771 max=4095
+I (76789) sensor_hal: raw=3011 (avg of 16) min=2771 max=4095
+I (77289) sensor_hal: raw=3096 (avg of 16) min=2771 max=4095
+I (77789) sensor_hal: raw=3102 (avg of 16) min=2771 max=4095
+I (78289) sensor_hal: raw=3091 (avg of 16) min=2771 max=4095
+I (78789) sensor_hal: raw=3014 (avg of 16) min=2771 max=4095
+I (79289) sensor_hal: raw=2990 (avg of 16) min=2771 max=4095
+I (79789) sensor_hal: raw=2996 (avg of 16) min=2771 max=4095
+I (80289) sensor_hal: raw=3002 (avg of 16) min=2771 max=4095
+I (80789) sensor_hal: raw=2999 (avg of 16) min=2771 max=4095
+I (81289) sensor_hal: raw=3001 (avg of 16) min=2771 max=4095
+I (81789) sensor_hal: raw=3004 (avg of 16) min=2771 max=4095
+I (82289) sensor_hal: raw=3000 (avg of 16) min=2771 max=4095
+I (82789) sensor_hal: raw=3002 (avg of 16) min=2771 max=4095
+I (83289) sensor_hal: raw=3000 (avg of 16) min=2771 max=4095
+
