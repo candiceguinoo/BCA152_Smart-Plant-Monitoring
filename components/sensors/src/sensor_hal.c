@@ -18,7 +18,7 @@ static int64_t uptime_now_s(void)
  *   0-11  NORMAL      12-23 DRY       24-35 NORMAL (recovery)
  *   36-47 WET         48-59 NORMAL    60-63 ADC fault (raw = 0)
  *   64-67 DHT read failure            68-71 NORMAL
- * Raw values follow the placeholder calibration (dry 3000, wet 1200). */
+ * Raw values follow the calibration (dry 3001, wet 1020). */
 #define SIM_CYCLE 72u
 
 static uint32_t s_count;
@@ -63,12 +63,17 @@ void sensor_hal_calibration_loop(void)
 #else /* real hardware */
 
 #include "adc_soil.h"
+#include "dht11.h"
 
 void sensor_hal_init(void)
 {
     if (!adc_soil_init()) {
         ESP_LOGE(TAG, "ADC init failed");
     }
+    if (dht11_init(DHT11_GPIO) != DHT11_OK) {
+        ESP_LOGE(TAG, "DHT11 GPIO init failed");
+    }
+    vTaskDelay(pdMS_TO_TICKS(1000));       /* DHT11 needs about 1 s after power-up */
 }
 
 void sensor_hal_read(sensor_sample_t *out)
@@ -80,11 +85,15 @@ void sensor_hal_read(sensor_sample_t *out)
     }
     out->raw_adc = raw;
 
-    /* DHT11 driver arrives in the next step. Until then it is reported as failed,
-     * never as a made-up value. */
-    out->dht_ok = false;
-    out->temp_c = 0;
-    out->rh_pct = 0;
+    int temp = 0;
+    int rh = 0;
+    dht11_err_t err = dht11_read(&temp, &rh);
+    out->dht_ok = (err == DHT11_OK);
+    out->temp_c = out->dht_ok ? temp : 0;
+    out->rh_pct = out->dht_ok ? rh : 0;
+    if (!out->dht_ok) {
+        ESP_LOGW(TAG, "DHT11 read failed: %s", dht11_err_name(err));
+    }
     out->uptime_s = uptime_now_s();
 }
 
@@ -92,6 +101,7 @@ void sensor_hal_calibration_loop(void)
 {
     int min_raw = 4095;
     int max_raw = 0;
+    unsigned loop = 0;
 
     ESP_LOGI(TAG, "CALIBRATION MODE: set the knob to each reference position and note the raw value");
     for (;;) {
@@ -106,6 +116,17 @@ void sensor_hal_calibration_loop(void)
             ESP_LOGI(TAG, "raw=%d (avg of %d) min=%d max=%d", raw, ADC_SOIL_SAMPLES, min_raw, max_raw);
         } else {
             ESP_LOGE(TAG, "ADC read failed");
+        }
+
+        if (loop++ % 4u == 0u) {            /* every 2 s, well above the 1 s DHT11 limit */
+            int temp = 0;
+            int rh = 0;
+            dht11_err_t err = dht11_read(&temp, &rh);
+            if (err == DHT11_OK) {
+                ESP_LOGI(TAG, "DHT11: temp=%d C humidity=%d %%RH", temp, rh);
+            } else {
+                ESP_LOGW(TAG, "DHT11 read failed: %s", dht11_err_name(err));
+            }
         }
         vTaskDelay(pdMS_TO_TICKS(500));
     }
