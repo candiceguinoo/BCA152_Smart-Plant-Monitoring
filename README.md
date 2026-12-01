@@ -21,7 +21,7 @@ ESP32 + FreeRTOS (ESP-IDF) plant monitor that sends notifications via Gmail, Wha
 ## Build requirements
 - VS Code + PlatformIO extension
 - Framework: ESP-IDF (`framework = espidf`)
-- Versions used: _record platform, ESP-IDF, and toolchain versions here_
+- Versions used: PlatformIO platform espressif32 7.0.1, framework-espidf 4.60001.0 (ESP-IDF 6.0.1), toolchain-xtensa-esp-elf 15.2.0+20251204
 
 ## Configuration
 1. Copy `config.example` to `src/secrets.h`.
