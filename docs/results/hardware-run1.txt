@@ -1,0 +1,40 @@
+First full monitoring run on hardware (normal mode, stub sender)
+================================================================
+Date:     2026-12-02
+Contents: WET alert, ADC fault (raw = 0), recovery, and a repeated alert suppressed by the cool-down.
+
+I (196301) monitor: raw=1691 moisture=68% observed=NORMAL confirmed=NORMAL T=22C RH=51%
+I (201301) monitor: raw=1597 moisture=73% observed=WET confirmed=NORMAL T=22C RH=51%
+I (206301) monitor: raw=1500 moisture=78% observed=WET confirmed=NORMAL T=22C RH=51%
+I (211301) monitor: raw=1365 moisture=85% observed=WET confirmed=WET T=22C RH=51%
+I (211301) monitor: event queued: ALERT (NORMAL -> WET)
+I (211301) notify: [SEND STUB] subject: [plant-01] ALERT: soil WET
+I (211311) notify: [SEND STUB] body: [plant-01] ALERT | Soil: WET (85 %) | Temp: 22 C | Humidity: 51 %RH | Time: uptime 211s | Reason: confirmed change to WET
+I (211321) notify: latest shared status: soil=WET moisture=85%
+I (216301) monitor: raw=1360 moisture=85% observed=WET confirmed=WET T=22C RH=51%
+I (221301) monitor: raw=1251 moisture=91% observed=WET confirmed=WET T=22C RH=51%
+I (226301) monitor: raw=1098 moisture=99% observed=WET confirmed=WET T=22C RH=51%
+I (231301) monitor: raw=1002 moisture=100% observed=WET confirmed=WET T=22C RH=51%
+I (236301) monitor: raw=876 moisture=100% observed=WET confirmed=WET T=22C RH=51%
+I (236301) sensor: stack high-water mark: 3152 bytes free
+I (236301) monitor: stack high-water mark: 2868 bytes free
+I (241301) monitor: raw=676 moisture=100% observed=WET confirmed=WET T=22C RH=51%
+I (246301) monitor: raw=341 moisture=100% observed=WET confirmed=WET T=22C RH=51%
+W (251301) monitor: soil reading INVALID (raw=0)
+I (251301) monitor: raw=0 moisture=-1% observed=UNKNOWN confirmed=WET T=22C RH=51%
+I (256301) monitor: raw=1812 moisture=62% observed=NORMAL confirmed=WET T=22C RH=51%
+I (261301) monitor: raw=1809 moisture=63% observed=NORMAL confirmed=WET T=22C RH=51%
+I (266301) monitor: raw=1818 moisture=62% observed=NORMAL confirmed=NORMAL T=22C RH=51%
+I (266301) monitor: event queued: RECOVERY (WET -> NORMAL)
+I (266301) notify: [SEND STUB] subject: [plant-01] RECOVERY: soil NORMAL
+I (266311) notify: [SEND STUB] body: [plant-01] RECOVERY | Soil: NORMAL (62 %) | Temp: 22 C | Humidity: 51 %RH | Time: uptime 266s | Reason: soil returned to NORMAL
+I (266321) notify: latest shared status: soil=NORMAL moisture=62%
+I (271301) monitor: raw=1815 moisture=62% observed=NORMAL confirmed=NORMAL T=22C RH=51%
+I (276301) monitor: raw=1588 moisture=74% observed=WET confirmed=NORMAL T=22C RH=51%
+I (281301) monitor: raw=1535 moisture=76% observed=WET confirmed=NORMAL T=22C RH=51%
+I (286301) monitor: raw=1533 moisture=76% observed=WET confirmed=WET T=22C RH=51%
+I (286301) monitor: ALERT suppressed by cool-down (NORMAL -> WET)
+I (291301) monitor: raw=1435 moisture=81% observed=WET confirmed=WET T=22C RH=51%
+I (296301) monitor: raw=1355 moisture=86% observed=WET confirmed=WET T=22C RH=51%
+I (296301) sensor: stack high-water mark: 3152 bytes free
+I (296301) monitor: stack high-water mark: 2868 bytes free
