@@ -6,7 +6,7 @@
 
 /* 1 = boot into calibration mode: logs raw ADC values twice a second and never
  * starts the monitoring tasks. Use it to record the dry and wet reference values. */
-#define SENSOR_CALIBRATION_MODE 1
+#define SENSOR_CALIBRATION_MODE 0
 
 /* DHT11 data pin */
 #define DHT11_GPIO 13
