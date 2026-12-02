@@ -1,0 +1,32 @@
+Observation 1: recovery sent once, then suppressed twice (source: docs/results/t2-dry-wet.txt)
+-----------------------------------------------------------------------------------------------
+I (186301) monitor: event queued: RECOVERY (WET -> NORMAL)
+I (186311) notify: [SEND STUB] subject: [plant-01] RECOVERY: soil NORMAL
+...
+I (256301) monitor: RECOVERY suppressed by cool-down (DRY -> NORMAL)
+...
+I (296301) monitor: RECOVERY suppressed by cool-down (WET -> NORMAL)
+
+Elapsed since the sent recovery: 70 s (at 256 s) and 110 s (at 296 s), both below 900 s.
+Result: duplicate recovery notices were blocked, as required.
+
+Observation 2: a separate alert is not blocked by another state's cool-down
+-----------------------------------------------------------------------------------------------
+I (216301) monitor: event queued: ALERT (NORMAL -> DRY)
+I (276301) monitor: event queued: ALERT (NORMAL -> WET)
+
+DRY and WET alerts use separate cool-down slots, so the WET alert at 276 s was sent even though
+the DRY alert was sent at 216 s.
+
+Observation 3: repeated alert for the same state suppressed (source: docs/results/hardware-run1.txt)
+-----------------------------------------------------------------------------------------------
+I (211301) monitor: event queued: ALERT (NORMAL -> WET)
+...
+I (286301) monitor: ALERT suppressed by cool-down (NORMAL -> WET)
+
+The second WET alert came 75 s after the first and was suppressed.
+
+Result: PASS (with stub sender)
+
+Known limitation: recoveries from DRY and from WET share the NORMAL cool-down slot, so a second
+recovery of a different kind within 15 minutes is also suppressed (seen at 256 s above).
