@@ -17,7 +17,7 @@ static QueueHandle_t s_in;
 static QueueHandle_t s_out;
 
 /* Measured on hardware, see docs/calibration.md. */
-static const moisture_cal_t      CAL = { .raw_dry = 3001, .raw_wet = 1020 };
+static const moisture_cal_t      CAL = { .raw_dry = 3043, .raw_wet = 1069 };
 static const soil_thresholds_t   TH  = { .dry_below_pct = 30, .wet_above_pct = 70, .hysteresis_pct = 5 };
 
 static void monitor_task(void *arg)
