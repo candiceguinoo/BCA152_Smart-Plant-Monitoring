@@ -1,0 +1,61 @@
+T2 - Calibration and dry/wet states
+===================================
+Date:     2026-12-02
+Board:    ESP32 DevKit V1, ESP-IDF 6.0.1
+Calibration: DRY raw 3043, WET raw 1069 (docs/calibration.md); DRY below 30 %, WET above 70 %, hysteresis 5 %
+Pass criteria: a controlled change of the knob position produces the expected interpreted state,
+confirmed after 3 successive valid readings.
+
+Serial log
+----------
+I (181301) monitor: raw=1777 moisture=64% observed=NORMAL confirmed=WET T=22C RH=50%
+I (186301) monitor: raw=1773 moisture=64% observed=NORMAL confirmed=NORMAL T=22C RH=50%
+I (186301) monitor: event queued: RECOVERY (WET -> NORMAL)
+I (186301) notify: [SEND STUB] subject: [plant-01] RECOVERY: soil NORMAL
+I (186311) notify: [SEND STUB] body: [plant-01] RECOVERY | Soil: NORMAL (64 %) | Temp: 22 C | Humidity: 50 %RH | Time: uptime 186s | Reason: soil returned to NORMAL
+I (186321) notify: latest shared status: soil=NORMAL moisture=64%
+I (191301) monitor: raw=1775 moisture=64% observed=NORMAL confirmed=NORMAL T=22C RH=50%
+I (196301) monitor: raw=1391 moisture=84% observed=WET confirmed=NORMAL T=22C RH=50%
+I (201301) monitor: raw=2359 moisture=35% observed=NORMAL confirmed=NORMAL T=22C RH=50%
+I (206301) monitor: raw=3380 moisture=0% observed=DRY confirmed=NORMAL T=22C RH=50%
+I (211301) monitor: raw=3536 moisture=0% observed=DRY confirmed=NORMAL T=22C RH=50%
+I (216301) monitor: raw=3543 moisture=0% observed=DRY confirmed=DRY T=22C RH=50%
+I (216301) monitor: event queued: ALERT (NORMAL -> DRY)
+I (216301) notify: [SEND STUB] subject: [plant-01] ALERT: soil DRY
+I (216311) notify: [SEND STUB] body: [plant-01] ALERT | Soil: DRY (0 %) | Temp: 22 C | Humidity: 50 %RH | Time: uptime 216s | Reason: confirmed change to DRY
+I (216321) notify: latest shared status: soil=DRY moisture=0%
+I (221301) monitor: raw=3547 moisture=0% observed=DRY confirmed=DRY T=22C RH=50%
+I (226301) monitor: raw=3548 moisture=0% observed=DRY confirmed=DRY T=22C RH=50%
+I (231301) monitor: raw=3546 moisture=0% observed=DRY confirmed=DRY T=22C RH=50%
+I (236301) monitor: raw=3541 moisture=0% observed=DRY confirmed=DRY T=22C RH=50%
+I (236301) sensor: stack high-water mark: 3152 bytes free
+I (236301) monitor: stack high-water mark: 2868 bytes free
+I (241301) monitor: raw=3550 moisture=0% observed=DRY confirmed=DRY T=22C RH=50%
+I (246301) monitor: raw=2108 moisture=47% observed=NORMAL confirmed=DRY T=22C RH=50%
+I (251301) monitor: raw=2107 moisture=47% observed=NORMAL confirmed=DRY T=22C RH=50%
+I (256301) monitor: raw=2110 moisture=47% observed=NORMAL confirmed=NORMAL T=22C RH=50%
+I (256301) monitor: RECOVERY suppressed by cool-down (DRY -> NORMAL)
+I (261301) monitor: raw=1652 moisture=70% observed=NORMAL confirmed=NORMAL T=22C RH=50%
+I (266301) monitor: raw=1262 moisture=90% observed=WET confirmed=NORMAL T=22C RH=50%
+I (271301) monitor: raw=1223 moisture=92% observed=WET confirmed=NORMAL T=22C RH=50%
+I (276301) monitor: raw=1225 moisture=92% observed=WET confirmed=WET T=22C RH=50%
+I (276301) monitor: event queued: ALERT (NORMAL -> WET)
+I (276301) notify: [SEND STUB] subject: [plant-01] ALERT: soil WET
+I (276311) notify: [SEND STUB] body: [plant-01] ALERT | Soil: WET (92 %) | Temp: 22 C | Humidity: 50 %RH | Time: uptime 276s | Reason: confirmed change to WET
+I (276321) notify: latest shared status: soil=WET moisture=92%
+I (281301) monitor: raw=1220 moisture=92% observed=WET confirmed=WET T=22C RH=50%
+I (286301) monitor: raw=2182 moisture=44% observed=NORMAL confirmed=WET T=22C RH=50%
+I (291301) monitor: raw=2182 moisture=44% observed=NORMAL confirmed=WET T=22C RH=50%
+I (296301) monitor: raw=2185 moisture=43% observed=NORMAL confirmed=NORMAL T=22C RH=50%
+I (296301) sensor: stack high-water mark: 3152 bytes free
+I (296301) monitor: RECOVERY suppressed by cool-down (WET -> NORMAL)
+I (296311) monitor: stack high-water mark: 2868 bytes free
+I (301301) monitor: raw=2181 moisture=44% observed=NORMAL confirmed=NORMAL T=22C RH=50%
+
+Result: PASS
+- NORMAL -> DRY alert at 216 s, after DRY was observed on 3 readings (206, 211, 216 s).
+- NORMAL -> WET alert at 276 s, after WET was observed on 3 readings (266, 271, 276 s).
+- A single WET reading at 196 s did not change the confirmed state (confirmation rule).
+- Moisture index matches the calibration: DRY end clamps to 0 %, WET end reaches 92 %.
+- Stack high-water marks stayed constant: sensor_task 3152 bytes free, monitor_task 2868 bytes free.
+- Recoveries at 256 s and 296 s were suppressed by the cool-down (see T4).
