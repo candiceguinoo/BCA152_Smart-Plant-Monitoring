@@ -1,12 +1,20 @@
-T1 - Startup and sensing
-========================
-Date:     2026-12-02
-Board:    ESP32 DevKit V1 (ESP-WROOM-32), ESP-IDF 6.0.1, app version 82ab3ca
-Pass criteria: boots reliably; periodically reads both sensors; reports valid units and timestamps.
-Setup:    knob at the WET end (raw about 1360), DHT11 connected, reset with the EN button.
+--- Terminal on COM7 | 115200 8-N-1
+--- Available filters and text transformations: debug, default, direct, esp32_exception_decoder, hexlify, log2file, nocontrol, printable, send_on_enter, time
+--- More details at https://bit.ly/pio-monitor-filters
+--- Quit: Ctrl+C | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+I (76301) monitor: raw=1358 moisture=85% observed=WET confirmed=WET T=22C RH=50%
+I (81301) monitor: raw=1357 moisture=85% observed=WET confirmed=WET T=22C RH=50%
+ets Jul 29 2019 12:21:46
 
-Serial log
-----------
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0040,len:6272
+load:0x40078000,len:15848
+load:0x40080400,len:3920
+  #0  0x40080400 in _invalid_pc_placeholder at C:\Users\Candice\.platformio\packages\framework-espidf\components\xtensa/xtensa_vectors.S:2227
+
 entry 0x4008063c
 I (27) boot: ESP-IDF 6.0.1 2nd stage bootloader
 I (27) boot: compile time Dec  2 2026 14:55:34
@@ -65,11 +73,9 @@ I (11301) notify: [SEND STUB] subject: [plant-01] STATUS REPORT: soil WET
 I (11311) notify: [SEND STUB] body: [plant-01] STATUS REPORT | Soil: WET (85 %) | Temp: 22 C | Humidity: 50 %RH | Time: uptime 11s | Reason: initial status after boot
 I (11321) notify: latest shared status: soil=WET moisture=85%
 I (16301) monitor: raw=1353 moisture=86% observed=WET confirmed=WET T=22C RH=50%
-
-Result: PASS
-- Clean boot, no crash or reset loop.
-- Sensor samples every 5000 ms (1301, 6301, 11301, 16301 ms): vTaskDelayUntil period is exact.
-- Soil moisture is reported in % and temperature and humidity in C and %RH.
-- The state was confirmed only after 3 matching readings (at 11301 ms), then one STATUS REPORT was queued.
-
-Limitation: timestamps are uptime ("uptime 11s") until Wi-Fi and SNTP time sync are added.
+I (21301) monitor: raw=1358 moisture=85% observed=WET confirmed=WET T=22C RH=50%
+I (26301) monitor: raw=1354 moisture=86% observed=WET confirmed=WET T=22C RH=50%
+I (31301) monitor: raw=1354 moisture=86% observed=WET confirmed=WET T=22C RH=50%
+I (36301) monitor: raw=1355 moisture=86% observed=WET confirmed=WET T=22C RH=50%
+I (41301) monitor: raw=1355 moisture=86% observed=WET confirmed=WET T=22C RH=50%
+I (46301) monitor: raw=1356 moisture=85% observed=WET confirmed=WET T=22C RH=50%
