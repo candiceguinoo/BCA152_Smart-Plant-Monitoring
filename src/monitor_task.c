@@ -1,6 +1,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
+#include <stdio.h>
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "sensor_hal.h"
@@ -60,9 +61,13 @@ static void monitor_task(void *arg)
         soil_state_t previous = tracker.confirmed;
         bool changed = state_tracker_update(&tracker, observed, soil_valid);
 
-        ESP_LOGI(TAG, "raw=%d moisture=%d%% observed=%s confirmed=%s T=%dC RH=%d%%",
+        char temp_text[12];
+        char rh_text[12];
+        if (temp_valid) { snprintf(temp_text, sizeof temp_text, "%dC", s.temp_c); } else { snprintf(temp_text, sizeof temp_text, "n/a"); }
+        if (rh_valid) { snprintf(rh_text, sizeof rh_text, "%d%%", s.rh_pct); } else { snprintf(rh_text, sizeof rh_text, "n/a"); }
+        ESP_LOGI(TAG, "raw=%d moisture=%d%% observed=%s confirmed=%s T=%s RH=%s",
                  s.raw_adc, pct, soil_state_name(observed), soil_state_name(tracker.confirmed),
-                 s.temp_c, s.rh_pct);
+                 temp_text, rh_text);
 
         latest_status_t latest = {
             .soil_valid = soil_valid, .soil = tracker.confirmed, .moisture_pct = pct,
