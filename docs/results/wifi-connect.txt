@@ -1,0 +1,32 @@
+Wi-Fi connection and SNTP time sync on hardware
+===============================================
+Date:     2026-12-03
+Board:    ESP32 DevKit V1, ESP-IDF 6.0.1
+Network:  2.4 GHz, WPA2 (credentials in src/secrets.h, git-ignored; not logged)
+
+Serial log
+----------
+I (2425) wifi:dp: 1, bi: 102400, li: 3, scale listen interval from 307200 us to 307200 us
+I (2445) wifi:AP's beacon interval = 102400 us, DTIM period = 1
+I (2655) wifi:<ba-add>idx:0 (ifx:0, d8:42:f7:91:c3:8d), tid:0, ssn:0, winSize:64
+I (3695) esp_netif_handlers: sta ip: 192.168.254.103, mask: 255.255.255.0, gw: 192.168.254.254
+I (3695) wifi: connected, got IP 192.168.254.103
+I (6345) wifi:<ba-add>idx:1 (ifx:0, d8:42:f7:91:c3:8d), tid:5, ssn:5, winSize:64
+I (6365) wifi: time synchronised
+W (6535) monitor: DHT reading INVALID (ok=1 T=25 RH=94)
+I (6535) monitor: raw=2666 moisture=19% observed=DRY confirmed=UNKNOWN T=25C RH=n/a
+W (11535) monitor: DHT reading INVALID (ok=1 T=25 RH=95)
+I (11535) monitor: raw=2667 moisture=19% observed=DRY confirmed=DRY T=25C RH=n/a
+I (11535) monitor: event queued: STATUS REPORT (UNKNOWN -> DRY)
+I (11535) notify: [SEND STUB] subject: [plant-01] STATUS REPORT: soil DRY
+I (11545) notify: [SEND STUB] body: [plant-01] STATUS REPORT | Soil: DRY (19 %) | Temp: 25 C | Humidity: n/a (sensor fault) | Time: 2026-12-03 21:57:28 | Reason: initial status after boot
+I (11565) notify: network: wifi up, time synced
+
+Result: PASS
+- Station connected and received an IP address 3.7 s after boot (event group WIFI_CONNECTED_BIT set).
+- SNTP synchronised the clock at 6.4 s (WIFI_TIME_SYNCED_BIT set); the STATUS REPORT carries
+  real local time (UTC+8) instead of an uptime counter.
+- Sensing and the 3-reading confirmation ran in parallel with the Wi-Fi start; the report was
+  queued at 11.5 s as before.
+- Humidity readings of 94 and 95 %RH are above the DHT11 rated range (20 to 90 %RH) and are
+  rejected by design; the message shows n/a instead of the value.
