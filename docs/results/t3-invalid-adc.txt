@@ -1,0 +1,36 @@
+T3 (Part A) - Invalid soil (ADC) reading is flagged
+===================================================
+Date:     2026-12-03
+Board:    ESP32 DevKit V1, ESP-IDF 6.0.1
+Pass criteria: an invalid ADC reading is flagged without a misleading normal report.
+Setup:    knob in the middle until STATUS REPORT, then turned fully to one end (raw 0 / 4095).
+
+Serial log
+----------
+I (281) main: boot ok
+I (1281) main: tasks started
+I (1281) main_task: Returned from app_main()
+I (1301) monitor: raw=2339 moisture=36% observed=NORMAL confirmed=UNKNOWN T=26C RH=85%
+I (6301) monitor: raw=2338 moisture=36% observed=NORMAL confirmed=UNKNOWN T=26C RH=84%
+I (11301) monitor: raw=2339 moisture=36% observed=NORMAL confirmed=NORMAL T=26C RH=85%
+I (11301) monitor: event queued: STATUS REPORT (UNKNOWN -> NORMAL)
+I (11301) notify: [SEND STUB] subject: [plant-01] STATUS REPORT: soil NORMAL
+I (11311) notify: [SEND STUB] body: [plant-01] STATUS REPORT | Soil: NORMAL (36 %) | Temp: 26 C | Humidity: 85 %RH | Time: uptime 11s | Reason: initial status after boot
+I (11321) notify: latest shared status: soil=NORMAL moisture=36%
+I (16301) monitor: raw=2333 moisture=36% observed=NORMAL confirmed=NORMAL T=26C RH=85%
+I (21301) monitor: raw=2165 moisture=44% observed=NORMAL confirmed=NORMAL T=26C RH=85%
+W (26301) monitor: soil reading INVALID (raw=0)
+I (26301) monitor: raw=0 moisture=-1% observed=UNKNOWN confirmed=NORMAL T=26C RH=85%
+W (31301) monitor: soil reading INVALID (raw=4095)
+I (31301) monitor: raw=4095 moisture=-1% observed=UNKNOWN confirmed=NORMAL T=26C RH=85%
+W (36301) monitor: soil reading INVALID (raw=4095)
+I (36301) monitor: raw=4095 moisture=-1% observed=UNKNOWN confirmed=NORMAL T=26C RH=85%
+W (41301) monitor: soil reading INVALID (raw=4095)
+I (41301) monitor: raw=4095 moisture=-1% observed=UNKNOWN confirmed=NORMAL T=26C RH=85%
+W (46301) monitor: soil reading INVALID (raw=4095)
+I (46301) monitor: raw=4095 moisture=-1% observed=UNKNOWN confirmed=NORMAL T=26C RH=85%
+
+Result: PASS
+- raw 0 and raw 4095 were rejected as invalid on 5 consecutive samples.
+- Each invalid sample printed moisture=-1% and observed=UNKNOWN; no moisture value was invented.
+- The confirmed state stayed NORMAL and no event was queued, so no misleading report was produced.
