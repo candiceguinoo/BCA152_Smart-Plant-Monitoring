@@ -6,6 +6,7 @@
  *                                              |
  *                                        notify_queue -> notify_task (prio 3)
  * status_store (mutex) holds the latest processed values.
+ * wifi_manager runs in the background (event group, reconnect with backoff, SNTP).
  */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -18,6 +19,16 @@
 #include "sensor_task.h"
 #include "monitor_task.h"
 #include "notify_task.h"
+#include "wifi_manager.h"
+
+/* Credentials live in src/secrets.h, which is git-ignored (see config.example). */
+#if __has_include("secrets.h")
+#include "secrets.h"
+#else
+#warning "src/secrets.h not found: Wi-Fi disabled. Copy config.example to src/secrets.h"
+#define WIFI_SSID ""
+#define WIFI_PASSWORD ""
+#endif
 
 #define SENSOR_QUEUE_LEN  8
 #define NOTIFY_QUEUE_LEN  8
@@ -50,4 +61,9 @@ void app_main(void)
         return;
     }
     ESP_LOGI(TAG, "tasks started");
+
+    /* Sensing is already running; Wi-Fi comes up in the background. */
+    if (!wifi_manager_start(WIFI_SSID, WIFI_PASSWORD)) {
+        ESP_LOGW(TAG, "Wi-Fi not started (not configured or init failed), monitoring continues offline");
+    }
 }

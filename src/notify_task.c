@@ -7,6 +7,7 @@
 #include "format.h"
 #include "app_types.h"
 #include "status_store.h"
+#include "wifi_manager.h"
 #include "notify_task.h"
 
 static const char *TAG = "notify";
@@ -57,6 +58,7 @@ static void notify_task(void *arg)
         /* Send stub. Real channels (Telegram, Gmail, WhatsApp) replace these logs. */
         ESP_LOGI(TAG, "[SEND STUB] subject: %s", subject);
         ESP_LOGI(TAG, "[SEND STUB] body: %s", body);
+        ESP_LOGI(TAG, "network: wifi %s, time %s", wifi_manager_is_connected() ? "up" : "down", wifi_manager_is_time_synced() ? "synced" : "not synced");
 
         latest_status_t latest;
         if (status_store_get(&latest)) {
