@@ -1,0 +1,78 @@
+T3 (Part B) - DHT11 data wire unplugged, AFTER the log fix
+==========================================================
+Date:     2026-12-03
+Board:    ESP32 DevKit V1, ESP-IDF 6.0.1
+Fix:      monitor log prints n/a instead of 0 for invalid DHT11 values.
+Setup:    DHT11 data wire (D13) unplugged at about 43 s, knob moved to the DRY mark and held,
+          wire plugged back in at about 98 s.
+Pass criteria: an invalid DHT11 reading is flagged and does not produce a misleading report.
+
+Serial log
+----------
+I (36301) monitor: raw=1930 moisture=56% observed=NORMAL confirmed=WET T=27C RH=62%
+I (41301) monitor: raw=1929 moisture=56% observed=NORMAL confirmed=NORMAL T=27C RH=62%
+I (41301) monitor: event queued: RECOVERY (WET -> NORMAL)
+I (41301) notify: [SEND STUB] subject: [plant-01] RECOVERY: soil NORMAL
+I (41311) notify: [SEND STUB] body: [plant-01] RECOVERY | Soil: NORMAL (56 %) | Temp: 27 C | Humidity: 62 %RH | Time: uptime 41s | Reason: soil returned to NORMAL
+I (41321) notify: latest shared status: soil=NORMAL moisture=56%
+W (46301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (46301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (46301) monitor: raw=1928 moisture=56% observed=NORMAL confirmed=NORMAL T=n/a RH=n/a
+W (51301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (51301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (51301) monitor: raw=1928 moisture=56% observed=NORMAL confirmed=NORMAL T=n/a RH=n/a
+W (56301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (56301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (56301) sensor: stack high-water mark: 3104 bytes free
+I (56301) monitor: raw=1927 moisture=57% observed=NORMAL confirmed=NORMAL T=n/a RH=n/a
+I (56311) monitor: stack high-water mark: 2836 bytes free
+W (61301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (61301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (61301) monitor: raw=1856 moisture=60% observed=NORMAL confirmed=NORMAL T=n/a RH=n/a
+W (66301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (66301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (66301) monitor: raw=1517 moisture=77% observed=WET confirmed=NORMAL T=n/a RH=n/a
+W (71301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (71301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (71301) monitor: raw=2677 moisture=19% observed=DRY confirmed=NORMAL T=n/a RH=n/a
+W (76301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (76301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (76301) monitor: raw=2673 moisture=19% observed=DRY confirmed=NORMAL T=n/a RH=n/a
+W (81301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (81301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (81301) monitor: raw=2672 moisture=19% observed=DRY confirmed=DRY T=n/a RH=n/a
+I (81301) monitor: event queued: ALERT (NORMAL -> DRY)
+I (81301) notify: [SEND STUB] subject: [plant-01] ALERT: soil DRY
+I (81311) notify: [SEND STUB] body: [plant-01] ALERT | Soil: DRY (19 %) | Temp: n/a (sensor fault) | Humidity: n/a (sensor fault) | Time: uptime 81s | Reason: confirmed change to DRY
+I (81331) notify: latest shared status: soil=DRY moisture=19%
+W (86301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (86301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (86301) monitor: raw=2675 moisture=19% observed=DRY confirmed=DRY T=n/a RH=n/a
+W (91301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (91301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (91301) monitor: raw=2674 moisture=19% observed=DRY confirmed=DRY T=n/a RH=n/a
+W (96301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (96301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (96301) monitor: raw=2678 moisture=18% observed=DRY confirmed=DRY T=n/a RH=n/a
+I (101301) monitor: raw=2674 moisture=19% observed=DRY confirmed=DRY T=27C RH=61%
+I (106301) monitor: raw=2671 moisture=19% observed=DRY confirmed=DRY T=27C RH=61%
+I (111301) monitor: raw=2675 moisture=19% observed=DRY confirmed=DRY T=27C RH=61%
+I (116301) monitor: raw=2675 moisture=19% observed=DRY confirmed=DRY T=27C RH=61%
+I (116301) sensor: stack high-water mark: 3104 bytes free
+I (116301) monitor: stack high-water mark: 2836 bytes free
+I (121301) monitor: raw=2678 moisture=19% observed=DRY confirmed=DRY T=27C RH=61%
+I (126301) monitor: raw=2673 moisture=19% observed=DRY confirmed=DRY T=27C RH=61%
+
+Result: PASS
+- DHT11 failures flagged from 46 s; the monitor log prints T=n/a RH=n/a, never zeros.
+- DRY was observed on 3 readings (71, 76, 81 s); the alert at 81 s reads
+  "Temp: n/a (sensor fault) | Humidity: n/a (sensor fault)", so no invented value reached the recipient.
+- Soil monitoring continued normally while the DHT11 was down.
+- After reconnecting, readings returned (T=27C RH=61% at 101 s) without a reboot.
+- The 5000 ms sampling period was unaffected by the sensor failure.
+- Stack high-water marks: sensor_task 3104, monitor_task 2836 bytes free.
+
+Remaining detail: the warning line "DHT reading INVALID (ok=0 T=0 RH=0)" prints the placeholder
+values next to ok=0; it is explicit that the read failed, so it was left unchanged.
+Known limitation: a floating (unplugged) ADC input can read values that look valid; only
+readings stuck at 0 or 4095 are rejected.
