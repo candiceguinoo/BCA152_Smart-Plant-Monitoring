@@ -1,0 +1,47 @@
+T3 (Part B) - DHT11 data wire unplugged, BEFORE the log fix
+===========================================================
+Date:     2026-12-03
+Board:    ESP32 DevKit V1, ESP-IDF 6.0.1
+Setup:    DHT11 data wire (D13) unplugged at about 41 s; knob moved from the middle to WET, then DRY.
+
+Serial log
+----------
+I (31301) monitor: raw=2123 moisture=47% observed=NORMAL confirmed=NORMAL T=26C RH=85%
+I (36301) monitor: raw=2128 moisture=46% observed=NORMAL confirmed=NORMAL T=26C RH=86%
+W (41301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (41301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (41301) monitor: raw=2125 moisture=47% observed=NORMAL confirmed=NORMAL T=0C RH=0%
+W (46301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (46301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (46301) monitor: raw=2127 moisture=46% observed=NORMAL confirmed=NORMAL T=0C RH=0%
+W (51301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (51301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (51301) monitor: raw=2124 moisture=47% observed=NORMAL confirmed=NORMAL T=0C RH=0%
+W (56301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (56301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (56301) sensor: stack high-water mark: 3104 bytes free
+I (56301) monitor: raw=2125 moisture=47% observed=NORMAL confirmed=NORMAL T=0C RH=0%
+I (56311) monitor: stack high-water mark: 2868 bytes free
+W (61301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (61301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (61301) monitor: raw=2125 moisture=47% observed=NORMAL confirmed=NORMAL T=0C RH=0%
+W (66301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (66301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (66301) monitor: raw=1727 moisture=67% observed=NORMAL confirmed=NORMAL T=0C RH=0%
+W (71301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (71301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (71301) monitor: raw=1416 moisture=82% observed=WET confirmed=NORMAL T=0C RH=0%
+W (76301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (76301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (76301) monitor: raw=2701 moisture=17% observed=DRY confirmed=NORMAL T=0C RH=0%
+W (81301) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (81301) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (81301) monitor: raw=2701 moisture=17% observed=DRY confirmed=NORMAL T=0C RH=0%
+
+Findings
+- PASS: every DHT11 failure is flagged (error text names the cause) and sampling stays on its
+  5000 ms period; the soil input keeps being evaluated while the DHT11 is down.
+- ISSUE FOUND: the monitor log line prints "T=0C RH=0%" for a failed read. The zeros are
+  placeholders but look like real measurements. The brief forbids falsely reporting a successful
+  measurement after a sensor failure, so the log must print n/a. Fix: next commit.
+- Not yet shown: an alert sent while the DHT11 is down (the run ended after 2 DRY readings).
