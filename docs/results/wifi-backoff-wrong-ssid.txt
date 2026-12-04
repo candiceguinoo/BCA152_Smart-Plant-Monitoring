@@ -1,0 +1,46 @@
+Wi-Fi reconnect backoff against an unreachable network
+======================================================
+Date:     2026-12-05
+Board:    ESP32 DevKit V1, ESP-IDF 6.0.1
+Setup:    network name set to a name that does not exist (src/secrets.h, not committed);
+          DHT11 data wire unplugged during the run.
+Pass criteria: Wi-Fi failure is detected, reconnection is retried with growing delays,
+local monitoring continues, and no invented sensor values are reported.
+
+Serial log
+----------
+I (1755) wifi: Wi-Fi started, connecting to the configured network
+I (1755) main_task: Returned from app_main()
+W (4175) wifi: disconnected (reason 201), retry 1 in 1000 ms
+I (6535) monitor: raw=2133 moisture=46% observed=NORMAL confirmed=UNKNOWN T=28C RH=83%
+W (7595) wifi: disconnected (reason 201), retry 2 in 2000 ms
+I (11535) monitor: raw=1528 moisture=77% observed=WET confirmed=UNKNOWN T=28C RH=83%
+W (12015) wifi: disconnected (reason 201), retry 3 in 4000 ms
+I (16535) monitor: raw=569 moisture=100% observed=WET confirmed=UNKNOWN T=28C RH=83%
+W (18435) wifi: disconnected (reason 201), retry 4 in 8000 ms
+W (21535) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (21535) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (21535) monitor: raw=576 moisture=100% observed=WET confirmed=WET T=n/a RH=n/a
+I (21535) monitor: event queued: STATUS REPORT (UNKNOWN -> WET)
+I (21535) notify: [SEND STUB] subject: [plant-01] STATUS REPORT: soil WET
+I (21555) notify: [SEND STUB] body: [plant-01] STATUS REPORT | Soil: WET (100 %) | Temp: n/a (sensor fault) | Humidity: n/a (sensor fault) | Time: uptime 21s | Reason: initial status after boot
+I (21565) notify: network: wifi down, time not synced
+I (21575) notify: latest shared status: soil=WET moisture=100%
+W (26535) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (26535) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (26535) monitor: raw=1666 moisture=70% observed=WET confirmed=WET T=n/a RH=n/a
+W (28855) wifi: disconnected (reason 201), retry 5 in 16000 ms
+W (31535) sensor_hal: DHT11 read failed: no response from sensor (check wiring and pull-up)
+W (31535) monitor: DHT reading INVALID (ok=0 T=0 RH=0)
+I (31535) monitor: raw=1670 moisture=70% observed=WET confirmed=WET T=n/a RH=n/a
+
+Result: PASS
+- Reason 201 (network not found) was reported on every attempt.
+- The retry delay doubled each time: 1000, 2000, 4000, 8000, 16000 ms. Measured gaps between
+  failures (3420, 4420, 6420, 10420 ms) equal the delay plus about 2.4 s for the failed scan.
+- The sensor task kept its 5000 ms period throughout (6535, 11535, ... 31535 ms).
+- The STATUS REPORT was generated while offline; its time field fell back to uptime because
+  SNTP had not synchronised, and "network: wifi down, time not synced" was logged.
+- With the DHT11 unplugged the log and the message show n/a, never a made-up value.
+- Not shown: the 30 000 ms cap (the run ended before retry 6). The cap is covered by the unit
+  test test_backoff_is_capped.
