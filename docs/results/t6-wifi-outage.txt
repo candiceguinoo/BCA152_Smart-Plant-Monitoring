@@ -1,0 +1,46 @@
+ESP32 WIFI OUTAGE AND TELEGRAM RETRY TEST
+==========================================
+
+Project: Smart Plant Monitoring System
+Board: ESP32
+Environment: esp32dev
+Date: December 5, 2026
+
+TEST 1: WIFI CONNECTION FAILURE
+-------------------------------
+
+I (1828) wifi: Wi-Fi started, connecting to the configured network
+W (4248) wifi: disconnected (reason 201), retry 1 in 1000 ms
+W (7668) wifi: disconnected (reason 201), retry 2 in 2000 ms
+W (12088) wifi: disconnected (reason 201), retry 3 in 4000 ms
+W (18508) wifi: disconnected (reason 201), retry 4 in 8000 ms
+W (28928) wifi: disconnected (reason 201), retry 5 in 16000 ms
+W (47348) wifi: disconnected (reason 201), retry 6 in 30000 ms
+W (79758) wifi: disconnected (reason 201), retry 7 in 30000 ms
+
+TEST 2: NETWORK AVAILABILITY CHECK
+----------------------------------
+
+I (11618) notify: Network: Wi-Fi down, time not synced
+W (56618) notify: Wi-Fi is not connected
+
+TEST 3: TELEGRAM NOTIFICATION RETRY
+-----------------------------------
+
+E (56618) notify: Telegram attempt 1/3 failed: no network or time not synced
+W (56618) notify: Retrying Telegram in 2000 ms
+
+E (103618) notify: Telegram attempt 2/3 failed: no network or time not synced
+W (103618) notify: Retrying Telegram in 4000 ms
+
+E (152618) notify: Telegram attempt 3/3 failed: no network or time not synced
+E (152618) notify: Telegram delivery failed after all attempts
+
+TEST RESULT: PASS
+=================
+
+The ESP32 successfully detected the unavailable Wi-Fi network and continued reconnecting using increasing retry delays.
+
+The notification task detected that Wi-Fi was unavailable and time was not synchronized. Telegram delivery was attempted three times with increasing retry delays before reporting final delivery failure.
+
+The Wi-Fi outage and bounded notification retry mechanisms worked as expected.
