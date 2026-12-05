@@ -1,0 +1,27 @@
+﻿Found 1 compatible libraries
+Scanning dependencies...
+No dependencies
+Building in release mode
+Retrieving maximum program size .pio\build\esp32dev\firmware.elf
+Checking size .pio\build\esp32dev\firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [=         ]  12.8% (used 41852 bytes from 327680 bytes)
+Flash: [======    ]  63.0% (used 991085 bytes from 1572864 bytes)
+========================= [SUCCESS] Took 10.23 seconds =========================
+
+Environment    Status    Duration
+-------------  --------  ------------
+esp32dev       SUCCESS   00:00:10.233
+========================= 1 succeeded in 00:00:10.233 =========================
+=================================== SUMMARY ===================================
+Environment    Test                Status    Duration
+-------------  ------------------  --------  ------------
+native         test_dht            PASSED    00:00:02.240
+native         test_format         PASSED    00:00:02.312
+native         test_json           PASSED    00:00:02.008
+native         test_logic          PASSED    00:00:02.134
+native         test_notify_result  PASSED    00:00:01.820
+native         test_policy         PASSED    00:00:01.553
+native         test_retry          PASSED    00:00:01.515
+native         test_state          PASSED    00:00:01.587
+================= 75 test cases: 75 succeeded in 00:00:15.170 =================
