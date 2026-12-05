@@ -1,0 +1,39 @@
+ESP32 GMAIL DELIVERY TEST
+========================
+
+Project: Smart Plant Monitoring System
+Board: ESP32
+Environment: esp32dev
+Date: December 5, 2026
+
+
+TEST 1: INITIAL STATUS REPORT
+-----------------------------
+
+I (3860) wifi: time synchronised
+I (6600) monitor: raw=1392 moisture=84% observed=WET confirmed=UNKNOWN T=31C RH=72%
+I (11600) monitor: raw=1390 moisture=84% observed=WET confirmed=WET T=31C RH=72%
+I (11600) monitor: event queued: STATUS REPORT (UNKNOWN -> WET)
+I (11600) notify: Notification event: [plant-01] STATUS REPORT | Soil: WET (84 %) | Temp: 31 C | Humidity: 72 %RH | Time: 2026-12-05 13:00:47 | Reason: initial status after boot
+I (11620) notify: Network: Wi-Fi up, time synced
+I (14850) telegram: HTTP response status received: 200
+I (14860) notify: Telegram notification delivered successfully
+I (14860) gmail: Connecting to Gmail SMTP
+I (21710) gmail: Gmail email accepted by SMTP server
+I (21720) notify: Gmail notification delivered successfully
+I (21720) notify: Latest shared status: soil=WET moisture=84%
+
+
+TEST RESULT: PASS
+=================
+
+Both the initial status report and Gmail email notification were successfully generated and delivered from the ESP32.
+
+The notification readings matched the Serial Monitor output.
+
+Soil Status: WET
+Soil Moisture: 84%
+Temperature: 31 C
+Humidity: 72 %RH
+
+The Gmail SMTP server accepted the email, and successful delivery was confirmed through the Serial Monitor and receipt of the email in the configured Gmail inbox.
