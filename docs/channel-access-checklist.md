@@ -4,7 +4,7 @@
 |---|---|---|---|---|---|
 | Telegram | [X] | [X] | [X] | [X] | |
 | Gmail (SMTP) | [X] | [X] | [X] | [x] | App password needed (2-step verification) |
-| WhatsApp (Cloud API) | [ ] | [ ] | [ ] | [ ] | Test number; recipient must be allow-listed |
+| WhatsApp (Cloud API) | [X] | [X] | [X] | [X] | Test number; recipient must be allow-listed; plain-text messages require an active 24-hour customer-service window |
 | X | [ ] | [ ] | [ ] | [ ] | May be paid; OAuth signing; ask instructor early |
 
 Never record real tokens here.
