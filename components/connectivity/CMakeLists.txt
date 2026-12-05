@@ -1,6 +1,7 @@
 
 idf_component_register(
     SRCS
+        "src/whatsapp.c"
         "src/wifi_manager.c"
         "src/telegram.c"
         "src/gmail.c"
