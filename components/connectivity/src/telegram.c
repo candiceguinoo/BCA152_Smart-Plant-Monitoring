@@ -2,6 +2,7 @@
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
+
 #include "esp_crt_bundle.h"
 #include "esp_http_client.h"
 #include "esp_log.h"
@@ -13,17 +14,18 @@
 static const char *TAG = "telegram";
 
 static char s_token[64];
-static char s_chat_json[48];      /* chat id as a JSON value: 12345 or "@name" */
+static char s_chat_json[48];
 static bool s_configured;
 
-/* Static work buffers keep the task stack small; only one task calls telegram_send(). */
+/* Static work buffers keep the task stack small. */
 static char s_url[128];
 static char s_text[512];
 static char s_body[640];
 
 typedef struct {
-    char   buf[160];
+    char buf[160];
     size_t len;
+    int status;
 } response_t;
 
 static bool is_numeric_id(const char *s)
@@ -31,14 +33,17 @@ static bool is_numeric_id(const char *s)
     if (*s == '-') {
         s++;
     }
+
     if (*s == '\0') {
         return false;
     }
+
     for (; *s != '\0'; s++) {
         if (!isdigit((unsigned char)*s)) {
             return false;
         }
     }
+
     return true;
 }
 
@@ -61,12 +66,15 @@ void telegram_init(const char *bot_token, const char *chat_id)
         if (strlen(chat_id) >= sizeof s_chat_json) {
             return;
         }
+
         memcpy(s_chat_json, chat_id, strlen(chat_id) + 1);
     } else {
         char esc[32];
+
         if (json_escape(chat_id, esc, sizeof esc) < 0) {
             return;
         }
+
         snprintf(s_chat_json, sizeof s_chat_json, "\"%s\"", esc);
     }
 
@@ -75,16 +83,35 @@ void telegram_init(const char *bot_token, const char *chat_id)
 
 static esp_err_t http_event(esp_http_client_event_t *evt)
 {
-    if (evt->event_id == HTTP_EVENT_ON_DATA &&
-        evt->user_data != NULL && evt->data_len > 0) {
+    if (evt == NULL || evt->user_data == NULL) {
+        return ESP_OK;
+    }
 
-        response_t *r = (response_t *)evt->user_data;
+    response_t *r = (response_t *)evt->user_data;
+
+    /* Capture the HTTP status as soon as the server sends it. */
+    if (evt->event_id == HTTP_EVENT_ON_STATUS_CODE &&
+        evt->data != NULL &&
+        evt->data_len == sizeof(int)) {
+
+        memcpy(&r->status, evt->data, sizeof(int));
+
+        ESP_LOGI(TAG, "HTTP response status received: %d", r->status);
+    }
+
+    /* Capture the response body. */
+    if (evt->event_id == HTTP_EVENT_ON_DATA &&
+        evt->data != NULL &&
+        evt->data_len > 0) {
+
         size_t room = sizeof r->buf - 1 - r->len;
+
         size_t n = (size_t)evt->data_len < room
                        ? (size_t)evt->data_len
                        : room;
 
         memcpy(r->buf + r->len, evt->data, n);
+
         r->len += n;
         r->buf[r->len] = '\0';
     }
@@ -120,7 +147,7 @@ notify_result_t telegram_send(const char *subject, const char *body)
         return NOTIFY_ERR_BUFFER;
     }
 
-    /* The token is part of the URL: never log the URL. */
+    /* Never log the URL because it contains the bot token. */
     int url_len = snprintf(
         s_url,
         sizeof s_url,
@@ -158,15 +185,24 @@ notify_result_t telegram_send(const char *subject, const char *body)
     esp_http_client_set_post_field(client, s_body, n);
 
     esp_err_t err = esp_http_client_perform(client);
-    int status = esp_http_client_get_status_code(client);
 
     /*
-     * Some HTTP responses may still have a valid status code even when
-     * esp_http_client_perform() reports an error while processing them.
-     * Classify the HTTP response whenever a status code is available.
+     * Prefer the status captured by HTTP_EVENT_ON_STATUS_CODE.
+     * Fall back to the client's status getter if necessary.
      */
+    int status = resp.status;
+
+    if (status <= 0) {
+        status = esp_http_client_get_status_code(client);
+    }
+
     if (err != ESP_OK && status <= 0) {
-        ESP_LOGW(TAG, "request failed: %s", esp_err_to_name(err));
+        ESP_LOGW(
+            TAG,
+            "request failed without HTTP response: %s",
+            esp_err_to_name(err)
+        );
+
         esp_http_client_cleanup(client);
         return NOTIFY_ERR_TRANSPORT;
     }

@@ -1,0 +1,82 @@
+ESP32 TELEGRAM SERVICE ERROR TEST
+================================
+
+Project: Smart Plant Monitoring System
+Board: ESP32
+Environment: esp32dev
+Date: December 5, 2026
+
+TEST 1: INVALID TELEGRAM TOKEN
+------------------------------
+
+Procedure:
+Temporarily replaced the Telegram bot token with an invalid token.
+
+Observed output:
+HTTP response status received: 401
+HTTP 401: Unauthorized
+Telegram attempt 1/3 failed: authentication rejected
+Telegram error is not retryable
+
+Result:
+PASS
+
+The ESP32 correctly detected HTTP 401 as an authentication error.
+The notification task stopped immediately without retrying.
+Each separately triggered notification used only one attempt.
+
+
+TEST 2: RESTORED TELEGRAM TOKEN
+-------------------------------
+
+Procedure:
+Restored the valid Telegram bot token and uploaded the firmware.
+
+Observed output:
+Wi-Fi connected, got IP 192.168.254.103
+Wi-Fi time synchronised
+HTTP response status received: 200
+Telegram notification delivered successfully
+
+Result:
+PASS
+
+The restored token successfully authenticated with Telegram.
+
+
+TEST 3: CONNECTION FAILURE AND RETRY
+------------------------------------
+
+Observed output:
+Telegram request failed: ESP_ERR_HTTP_CONNECT
+Telegram attempt 1/3 failed: transport error
+Retrying Telegram in 2000 ms
+HTTP response status received: 200
+Telegram notification delivered successfully
+
+Result:
+PASS
+
+The notification task retried after a connection failure
+and successfully delivered the notification.
+
+
+TEST 4: HTTP 429 RATE LIMIT
+--------------------------
+
+Result:
+Not reproduced during live testing.
+
+Rate-limit classification and the minimum 10-second
+retry delay are covered by unit tests.
+
+
+OVERALL RESULT
+--------------
+
+Invalid-token detection: PASS
+Authentication retry prevention: PASS
+Restored-token delivery: PASS
+Connection retry and recovery: PASS
+HTTP 429 live test: NOT REPRODUCED
+HTTP 429 unit-test coverage: PASS
