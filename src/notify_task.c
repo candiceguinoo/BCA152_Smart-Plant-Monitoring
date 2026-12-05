@@ -7,12 +7,14 @@
 #include "freertos/queue.h"
 
 #include "esp_log.h"
+
 #include "format.h"
 #include "app_types.h"
 #include "status_store.h"
 #include "wifi_manager.h"
 #include "notify_task.h"
 #include "telegram.h"
+#include "gmail.h"
 #include "notify_result.h"
 
 #define NOTIFY_MAX_ATTEMPTS 3
@@ -35,7 +37,7 @@ static void make_timestamp(char *out, size_t len, int64_t uptime_s)
     }
 }
 
-/* Wait for Wi-Fi and synchronized time before sending an HTTPS request. */
+/* Wait for Wi-Fi and synchronized time. */
 static bool wait_for_network(void)
 {
     if (!wifi_manager_wait_connected(NETWORK_WAIT_MS)) {
@@ -51,7 +53,7 @@ static bool wait_for_network(void)
     return true;
 }
 
-/* Deliver one message through Telegram, retrying only recoverable errors. */
+/* Deliver one message through Telegram. */
 static void deliver_telegram(const char *subject, const char *body)
 {
     for (int attempt = 0; attempt < NOTIFY_MAX_ATTEMPTS; attempt++) {
@@ -86,6 +88,43 @@ static void deliver_telegram(const char *subject, const char *body)
     }
 
     ESP_LOGE(TAG, "Telegram delivery failed after all attempts");
+}
+
+/* Deliver one message through Gmail. */
+static void deliver_gmail(const char *subject, const char *body)
+{
+    for (int attempt = 0; attempt < NOTIFY_MAX_ATTEMPTS; attempt++) {
+        notify_result_t result;
+
+        if (!wait_for_network()) {
+            result = NOTIFY_ERR_NO_NETWORK;
+        } else {
+            result = gmail_send(subject, body);
+        }
+
+        if (result == NOTIFY_OK) {
+            ESP_LOGI(TAG, "Gmail notification delivered successfully");
+            return;
+        }
+
+        ESP_LOGE(TAG, "Gmail attempt %d/%d failed: %s",
+                 attempt + 1,
+                 NOTIFY_MAX_ATTEMPTS,
+                 notify_result_name(result));
+
+        if (!notify_result_retryable(result)) {
+            ESP_LOGW(TAG, "Gmail error is not retryable");
+            return;
+        }
+
+        if (attempt + 1 < NOTIFY_MAX_ATTEMPTS) {
+            int delay_ms = notify_retry_delay_ms(result, attempt);
+            ESP_LOGW(TAG, "Retrying Gmail in %d ms", delay_ms);
+            vTaskDelay(pdMS_TO_TICKS(delay_ms));
+        }
+    }
+
+    ESP_LOGE(TAG, "Gmail delivery failed after all attempts");
 }
 
 static void notify_task(void *arg)
@@ -127,7 +166,9 @@ static void notify_task(void *arg)
                  wifi_manager_is_connected() ? "up" : "down",
                  wifi_manager_is_time_synced() ? "synced" : "not synced");
 
+        /* Each channel has its own retry process. */
         deliver_telegram(subject, body);
+        deliver_gmail(subject, body);
 
         latest_status_t latest;
         if (status_store_get(&latest)) {

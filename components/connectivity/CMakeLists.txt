@@ -3,8 +3,11 @@ idf_component_register(
     SRCS
         "src/wifi_manager.c"
         "src/telegram.c"
-    INCLUDE_DIRS "include"
-    REQUIRES monitoring
+        "src/gmail.c"
+    INCLUDE_DIRS
+        "include"
+    REQUIRES
+        monitoring
     PRIV_REQUIRES
         esp_wifi
         esp_event
@@ -13,5 +16,6 @@ idf_component_register(
         esp_timer
         lwip
         esp_http_client
+        esp-tls
         mbedtls
 )
