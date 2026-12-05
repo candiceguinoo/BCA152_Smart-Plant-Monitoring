@@ -9,6 +9,7 @@
  * status_store (mutex) holds the latest processed values.
  * wifi_manager runs in the background (event group, reconnect with backoff, SNTP).
  */
+
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
@@ -26,6 +27,7 @@
 #include "wifi_manager.h"
 #include "telegram.h"
 #include "gmail.h"
+#include "whatsapp.h"
 
 /* Credentials live in src/secrets.h, which is git-ignored. */
 #if __has_include("secrets.h")
@@ -42,6 +44,10 @@
 #define SMTP_USER           ""
 #define SMTP_APP_PASSWORD   ""
 #define SMTP_TO             ""
+
+#define WHATSAPP_TOKEN      ""
+#define WHATSAPP_PHONE_ID   ""
+#define WHATSAPP_TO         ""
 #endif
 
 #define SENSOR_QUEUE_LEN  8
@@ -67,6 +73,12 @@ void app_main(void)
         SMTP_USER,
         SMTP_APP_PASSWORD,
         SMTP_TO
+    );
+
+    whatsapp_init(
+        WHATSAPP_TOKEN,
+        WHATSAPP_PHONE_ID,
+        WHATSAPP_TO
     );
 
     QueueHandle_t sensor_q =
