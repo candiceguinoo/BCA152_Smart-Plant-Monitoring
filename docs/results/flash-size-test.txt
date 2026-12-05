@@ -1,0 +1,20 @@
+﻿# ESP32 Flash Size Verification
+
+## Test
+Read 4096 bytes from two flash addresses using esptool.py v4.11.0.
+
+- Lower address: 0x1000
+- Upper address: 0x201000
+
+## SHA-256 results
+
+- Lower address: 24A12359A3E6C68BECFF6CA37278694739D15A5EC935536D3A3C6C21BC4A1358
+- Upper address: F47A8EC3E9AFF2318D896942282AD4FE37D6391C82914F54A5DA8A37DE1300C6
+
+## Result
+
+The hashes are different. The upper address contains different data, supporting a 4 MB flash capacity.
+
+This agrees with the earlier esptool flash_id result, which detected 4 MB.
+
+The firmware and sdkconfig flash-size settings should be aligned with the verified chip capacity.

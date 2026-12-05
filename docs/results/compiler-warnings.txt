@@ -6,15 +6,15 @@
 - ESP-IDF version: 6.0.1
 - PlatformIO platform: espressif32@7.0.1
 - Compiler flags: -Wall -Wextra
-- Flash configuration: 2 MB
+- Flash configuration: 4 MB
 
 ## Build result
 - Clean firmware build: PASSED
 - Firmware image: Successfully created
-- Build duration: 181.54 seconds
+- Build duration: 164.45 seconds
 
 ## Warning and error scan
-The complete build output was searched for compiler messages containing "warning:" or "error:".
+The complete captured build output was searched for compiler messages containing "warning:" or "error:".
 
 Result: No matching compiler warning or error lines were found.
 

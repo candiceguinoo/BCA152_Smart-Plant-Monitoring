@@ -1,0 +1,7 @@
+﻿src\main.c:58: [low:style] The function 'app_main' is never used. [unusedFunction]
+src\monitor_task.c:108: [low:style] The function 'monitor_task_start' is never used. [unusedFunction]
+src\notify_task.c:220: [low:style] The function 'notify_task_start' is never used. [unusedFunction]
+src\sensor_task.c:35: [low:style] The function 'sensor_task_start' is never used. [unusedFunction]
+src\status_store.c:11: [low:style] The function 'status_store_init' is never used. [unusedFunction]
+src\status_store.c:17: [low:style] The function 'status_store_set' is never used. [unusedFunction]
+src\status_store.c:29: [low:style] The function 'status_store_get' is never used. [unusedFunction]
