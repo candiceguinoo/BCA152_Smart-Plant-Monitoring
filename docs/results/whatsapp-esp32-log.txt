@@ -1,0 +1,41 @@
+ESP32 WHATSAPP DELIVERY TEST
+===========================
+
+Project: Smart Plant Monitoring System
+Board: ESP32
+Environment: esp32dev
+Date: December 5, 2026
+
+TEST 1: INITIAL STATUS REPORT
+-----------------------------
+
+Notification received on WhatsApp:
+
+[plant-01] STATUS REPORT
+Soil: NORMAL (65 %)
+Temp: 28 C
+Humidity: 79 %RH
+Time: 2026-12-05 17:34:04
+Reason: initial status after boot
+
+DELIVERY VERIFICATION
+---------------------
+
+The WhatsApp notification was successfully received on the
+registered recipient's mobile device.
+
+The ESP32 integration logs also confirmed successful API
+delivery with an HTTP 200 response.
+
+TEST RESULT: PASS
+=================
+
+The initial status report was successfully delivered from the
+ESP32 to WhatsApp through the WhatsApp Cloud API.
+
+The notification readings matched the received WhatsApp message:
+
+- Soil moisture: 65%
+- Temperature: 28 C
+- Humidity: 79 %RH
+- Timestamp: 2026-12-05 17:34:04

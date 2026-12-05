@@ -1,0 +1,33 @@
+# T8 - Restart and Recovery Test
+
+| Item | Details |
+|---|---|
+| Test ID | T8 |
+| Test Name | Restart and Recovery |
+| Method | Power-cycle the ESP32 three times using the EN/RESET button |
+| Result | PASS |
+
+## Test Observations
+
+All three restart cycles completed successfully.
+
+- ESP32 booted without application crashes or hangs.
+- Wi-Fi reconnected and obtained an IP address.
+- Time synchronization completed.
+- Soil moisture, temperature, and humidity monitoring resumed.
+- Telegram notifications were delivered successfully (HTTP 200).
+- Gmail notifications were accepted by the SMTP server.
+- WhatsApp notifications were delivered successfully (HTTP 200).
+- Sensor monitoring continued after notification delivery.
+
+## Final Restart Verification
+
+The third restart confirmed successful boot, Wi-Fi reconnection, time synchronization, continued sensor monitoring, and successful delivery through all three notification channels.
+
+## Security Observation
+
+No passwords, API tokens, or other credentials were visible in the reviewed serial logs.
+
+## Conclusion
+
+**PASS** - The ESP32 successfully recovered from three power cycles, reconnected to Wi-Fi, resumed sensor monitoring, and restored all three notification channels without a crash or hang.
