@@ -20,6 +20,7 @@
 #include "monitor_task.h"
 #include "notify_task.h"
 #include "wifi_manager.h"
+#include "telegram.h"
 
 /* Credentials live in src/secrets.h, which is git-ignored (see config.example). */
 #if __has_include("secrets.h")
@@ -28,6 +29,8 @@
 #warning "src/secrets.h not found: Wi-Fi disabled. Copy config.example to src/secrets.h"
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
+#define TELEGRAM_BOT_TOKEN ""
+#define TELEGRAM_CHAT_ID ""
 #endif
 
 #define SENSOR_QUEUE_LEN  8
@@ -45,6 +48,8 @@ void app_main(void)
 #if SENSOR_CALIBRATION_MODE
     sensor_hal_calibration_loop();      /* never returns */
 #endif
+
+    telegram_init(TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID);
 
     QueueHandle_t sensor_q = xQueueCreate(SENSOR_QUEUE_LEN, sizeof(sensor_sample_t));
     QueueHandle_t notify_q = xQueueCreate(NOTIFY_QUEUE_LEN, sizeof(event_msg_t));

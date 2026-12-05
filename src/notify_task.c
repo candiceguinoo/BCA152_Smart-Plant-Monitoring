@@ -1,14 +1,22 @@
+
 #include <stdio.h>
 #include <time.h>
+
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
+
 #include "esp_log.h"
 #include "format.h"
 #include "app_types.h"
 #include "status_store.h"
 #include "wifi_manager.h"
 #include "notify_task.h"
+#include "telegram.h"
+#include "notify_result.h"
+
+#define NOTIFY_MAX_ATTEMPTS 3
+#define NETWORK_WAIT_MS     45000
 
 static const char *TAG = "notify";
 static QueueHandle_t s_in;
@@ -17,6 +25,7 @@ static QueueHandle_t s_in;
 static void make_timestamp(char *out, size_t len, int64_t uptime_s)
 {
     time_t now = time(NULL);
+
     if (now > 1700000000) {
         struct tm tm_now;
         localtime_r(&now, &tm_now);
@@ -24,6 +33,59 @@ static void make_timestamp(char *out, size_t len, int64_t uptime_s)
     } else {
         snprintf(out, len, "uptime %llds", (long long)uptime_s);
     }
+}
+
+/* Wait for Wi-Fi and synchronized time before sending an HTTPS request. */
+static bool wait_for_network(void)
+{
+    if (!wifi_manager_wait_connected(NETWORK_WAIT_MS)) {
+        ESP_LOGW(TAG, "Wi-Fi is not connected");
+        return false;
+    }
+
+    if (!wifi_manager_wait_time_synced(NETWORK_WAIT_MS)) {
+        ESP_LOGW(TAG, "System time is not synchronized");
+        return false;
+    }
+
+    return true;
+}
+
+/* Deliver one message through Telegram, retrying only recoverable errors. */
+static void deliver_telegram(const char *subject, const char *body)
+{
+    for (int attempt = 0; attempt < NOTIFY_MAX_ATTEMPTS; attempt++) {
+        notify_result_t result;
+
+        if (!wait_for_network()) {
+            result = NOTIFY_ERR_NO_NETWORK;
+        } else {
+            result = telegram_send(subject, body);
+        }
+
+        if (result == NOTIFY_OK) {
+            ESP_LOGI(TAG, "Telegram notification delivered successfully");
+            return;
+        }
+
+        ESP_LOGE(TAG, "Telegram attempt %d/%d failed: %s",
+                 attempt + 1,
+                 NOTIFY_MAX_ATTEMPTS,
+                 notify_result_name(result));
+
+        if (!notify_result_retryable(result)) {
+            ESP_LOGW(TAG, "Telegram error is not retryable");
+            return;
+        }
+
+        if (attempt + 1 < NOTIFY_MAX_ATTEMPTS) {
+            int delay_ms = notify_retry_delay_ms(result, attempt);
+            ESP_LOGW(TAG, "Retrying Telegram in %d ms", delay_ms);
+            vTaskDelay(pdMS_TO_TICKS(delay_ms));
+        }
+    }
+
+    ESP_LOGE(TAG, "Telegram delivery failed after all attempts");
 }
 
 static void notify_task(void *arg)
@@ -39,30 +101,37 @@ static void notify_task(void *arg)
         char ts[40];
         char subject[80];
         char body[256];
+
         make_timestamp(ts, sizeof ts, ev.uptime_s);
 
         message_data_t d = {
             .plant_id = APP_PLANT_ID,
-            .temp_c = ev.temp_c, .temp_valid = ev.temp_valid,
-            .rh_pct = ev.rh_pct, .rh_valid = ev.rh_valid,
-            .soil = ev.soil, .moisture_pct = ev.moisture_pct,
-            .timestamp = ts, .reason = ev.reason
+            .temp_c = ev.temp_c,
+            .temp_valid = ev.temp_valid,
+            .rh_pct = ev.rh_pct,
+            .rh_valid = ev.rh_valid,
+            .soil = ev.soil,
+            .moisture_pct = ev.moisture_pct,
+            .timestamp = ts,
+            .reason = ev.reason
         };
 
         if (format_subject(subject, sizeof subject, &d) < 0 ||
             format_message(body, sizeof body, &d) < 0) {
-            ESP_LOGE(TAG, "message formatting failed, event dropped");
+            ESP_LOGE(TAG, "Message formatting failed, event dropped");
             continue;
         }
 
-        /* Send stub. Real channels (Telegram, Gmail, WhatsApp) replace these logs. */
-        ESP_LOGI(TAG, "[SEND STUB] subject: %s", subject);
-        ESP_LOGI(TAG, "[SEND STUB] body: %s", body);
-        ESP_LOGI(TAG, "network: wifi %s, time %s", wifi_manager_is_connected() ? "up" : "down", wifi_manager_is_time_synced() ? "synced" : "not synced");
+        ESP_LOGI(TAG, "Notification event: %s", body);
+        ESP_LOGI(TAG, "Network: Wi-Fi %s, time %s",
+                 wifi_manager_is_connected() ? "up" : "down",
+                 wifi_manager_is_time_synced() ? "synced" : "not synced");
+
+        deliver_telegram(subject, body);
 
         latest_status_t latest;
         if (status_store_get(&latest)) {
-            ESP_LOGI(TAG, "latest shared status: soil=%s moisture=%d%%",
+            ESP_LOGI(TAG, "Latest shared status: soil=%s moisture=%d%%",
                      soil_state_name(latest.soil), latest.moisture_pct);
         }
     }
@@ -71,6 +140,11 @@ static void notify_task(void *arg)
 bool notify_task_start(QueueHandle_t in)
 {
     s_in = in;
-    return xTaskCreate(notify_task, "notify_task", NOTIFY_TASK_STACK, NULL,
-                       NOTIFY_TASK_PRIO, NULL) == pdPASS;
+
+    return xTaskCreate(notify_task,
+                       "notify_task",
+                       NOTIFY_TASK_STACK,
+                       NULL,
+                       NOTIFY_TASK_PRIO,
+                       NULL) == pdPASS;
 }
