@@ -1,0 +1,37 @@
+
+ESP32 TELEGRAM DELIVERY TEST
+===========================
+
+Project: Smart Plant Monitoring System
+Board: ESP32
+Environment: esp32dev
+Date: December 5, 2026
+
+TEST 1: INITIAL STATUS REPORT
+-----------------------------
+
+I (11598) monitor: raw=1697 moisture=68% observed=NORMAL confirmed=NORMAL T=29C RH=80%
+I (11598) monitor: event queued: STATUS REPORT (UNKNOWN -> NORMAL)
+I (11598) notify: Notification event: [plant-01] STATUS REPORT | Soil: NORMAL (68 %) | Temp: 29 C | Humidity: 80 %RH | Time: 2026-12-05 08:41:10 | Reason: initial status after boot
+I (11618) notify: Network: Wi-Fi up, time synced
+I (12868) esp-x509-crt-bundle: Certificate validated
+I (14858) notify: Telegram notification delivered successfully
+I (14858) notify: Latest shared status: soil=NORMAL moisture=68%
+
+TEST 2: DRY SOIL ALERT
+----------------------
+
+I (26598) monitor: raw=2929 moisture=6% observed=DRY confirmed=DRY T=29C RH=80%
+I (26598) monitor: event queued: ALERT (NORMAL -> DRY)
+I (26598) notify: Notification event: [plant-01] ALERT | Soil: DRY (6 %) | Temp: 29 C | Humidity: 80 %RH | Time: 2026-12-05 08:41:25 | Reason: confirmed change to DRY
+I (26608) notify: Network: Wi-Fi up, time synced
+I (27818) esp-x509-crt-bundle: Certificate validated
+I (29808) notify: Telegram notification delivered successfully
+I (29808) notify: Latest shared status: soil=DRY moisture=6%
+
+TEST RESULT: PASS
+=================
+
+Both the initial status report and dry soil alert were successfully delivered from the ESP32 to the Telegram bot.
+
+The notification readings matched the serial monitor output.
