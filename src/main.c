@@ -33,7 +33,7 @@
 #if __has_include("secrets.h")
 #include "secrets.h"
 #else
-#warning "src/secrets.h not found: network notifications disabled. Copy config.example to src/secrets.h"
+#pragma message("src/secrets.h not found: network notifications disabled.")
 
 #define WIFI_SSID           ""
 #define WIFI_PASSWORD       ""
