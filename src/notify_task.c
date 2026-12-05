@@ -15,6 +15,7 @@
 #include "notify_task.h"
 #include "telegram.h"
 #include "gmail.h"
+#include "whatsapp.h"
 #include "notify_result.h"
 
 #define NOTIFY_MAX_ATTEMPTS 3
@@ -127,6 +128,43 @@ static void deliver_gmail(const char *subject, const char *body)
     ESP_LOGE(TAG, "Gmail delivery failed after all attempts");
 }
 
+/* Deliver one message through WhatsApp. */
+static void deliver_whatsapp(const char *subject, const char *body)
+{
+    for (int attempt = 0; attempt < NOTIFY_MAX_ATTEMPTS; attempt++) {
+        notify_result_t result;
+
+        if (!wait_for_network()) {
+            result = NOTIFY_ERR_NO_NETWORK;
+        } else {
+            result = whatsapp_send(subject, body);
+        }
+
+        if (result == NOTIFY_OK) {
+            ESP_LOGI(TAG, "WhatsApp notification delivered successfully");
+            return;
+        }
+
+        ESP_LOGE(TAG, "WhatsApp attempt %d/%d failed: %s",
+                 attempt + 1,
+                 NOTIFY_MAX_ATTEMPTS,
+                 notify_result_name(result));
+
+        if (!notify_result_retryable(result)) {
+            ESP_LOGW(TAG, "WhatsApp error is not retryable");
+            return;
+        }
+
+        if (attempt + 1 < NOTIFY_MAX_ATTEMPTS) {
+            int delay_ms = notify_retry_delay_ms(result, attempt);
+            ESP_LOGW(TAG, "Retrying WhatsApp in %d ms", delay_ms);
+            vTaskDelay(pdMS_TO_TICKS(delay_ms));
+        }
+    }
+
+    ESP_LOGE(TAG, "WhatsApp delivery failed after all attempts");
+}
+
 static void notify_task(void *arg)
 {
     (void)arg;
@@ -169,6 +207,7 @@ static void notify_task(void *arg)
         /* Each channel has its own retry process. */
         deliver_telegram(subject, body);
         deliver_gmail(subject, body);
+        deliver_whatsapp(subject, body);
 
         latest_status_t latest;
         if (status_store_get(&latest)) {
