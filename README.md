@@ -159,53 +159,59 @@ flowchart TD
 
 ## 🏗️ System Architecture
 
-The system follows a modular architecture that separates sensor acquisition, monitoring logic, and Internet communication.
-
-Sensor readings are collected by `sensor_task` and transferred to `monitor_task` through a queue. The monitoring task validates the readings, calculates the soil moisture percentage, determines the plant's condition, and generates notification events when necessary.
-
-The `notify_task` receives these events and sends notifications through Telegram, Gmail, and WhatsApp.
-
-### System Architecture Diagram
+The system is divided into three main stages: **Sensor Acquisition**, **Monitoring and Processing**, and **Notification Delivery**.
 
 ```mermaid
 flowchart TD
-    subgraph INPUT["Sensor Inputs"]
-        DHT["DHT11<br/>Temperature and Humidity"]
-        POT["Potentiometer<br/>Soil Moisture Simulation"]
+    subgraph INPUT["🌡️ Sensor Inputs"]
+        DHT["DHT11<br/>Temperature & Humidity"]
+        SOIL["Potentiometer<br/>Soil Moisture Simulation"]
     end
 
-    subgraph PROCESSING["FreeRTOS Processing"]
-        SENSOR["sensor_task<br/>Priority 5"]
-        SQ[("sensor_queue")]
-        MONITOR["monitor_task<br/>Priority 4"]
-        NQ[("notify_queue")]
-        NOTIFY["notify_task<br/>Priority 3"]
-        STORE[("status_store<br/>Mutex")]
+    subgraph ACQUISITION["📥 Sensor Acquisition"]
+        HAL["ESP32 Sensor HAL"]
+        SENSOR["Sensor Task<br/>Reads every 5 seconds"]
+        SQUEUE[("sensor_queue")]
     end
 
-    subgraph NETWORK["Network Services"]
-        WIFI["Wi-Fi Manager + SNTP"]
-        EVENT["Event Group"]
+    subgraph PROCESSING["🧠 Monitoring & Processing"]
+        MONITOR["Monitor Task<br/>Validate & Process Readings"]
+        CLASSIFY["Soil Classification<br/>DRY / NORMAL / WET"]
+        STATUS[("Status Store<br/>Mutex Protected")]
+        NQUEUE[("notify_queue")]
     end
 
-    subgraph CHANNELS["Notification Channels"]
-        TG["Telegram<br/>HTTPS"]
-        GM["Gmail<br/>SMTP / TLS"]
-        WA["WhatsApp<br/>Cloud API / HTTPS"]
+    subgraph DELIVERY["📬 Notification Delivery"]
+        NOTIFY["Notify Task<br/>Format & Send Alerts"]
+        GMAIL["Gmail<br/>SMTP"]
+        WHATSAPP["WhatsApp<br/>Cloud API"]
+        TELEGRAM["Telegram<br/>Bot API"]
     end
 
-    DHT --> SENSOR
-    POT --> SENSOR
-    SENSOR --> SQ
-    SQ --> MONITOR
-    MONITOR <--> STORE
-    MONITOR --> NQ
-    NQ --> NOTIFY
+    WIFI["Wi-Fi Manager<br/>Connection & Reconnection"]
+    TIME["SNTP<br/>Time Synchronization"]
 
-    WIFI --> EVENT
-    EVENT --> NOTIFY
+    DHT --> HAL
+    SOIL --> HAL
+    HAL --> SENSOR
+    SENSOR --> SQUEUE
+    SQUEUE --> MONITOR
+    MONITOR --> CLASSIFY
+    CLASSIFY --> STATUS
+    CLASSIFY --> NQUEUE
+    NQUEUE --> NOTIFY
 
-    NOTIFY --> TG
-    NOTIFY --> GM
-    NOTIFY --> WA
+    NOTIFY --> GMAIL
+    NOTIFY --> WHATSAPP
+    NOTIFY --> TELEGRAM
+
+    WIFI -.-> NOTIFY
+    TIME -.-> NOTIFY
+
+    style INPUT fill:#E8F5E9,stroke:#43A047,color:#1B5E20
+    style ACQUISITION fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1
+    style PROCESSING fill:#FFF3E0,stroke:#FB8C00,color:#E65100
+    style DELIVERY fill:#F3E5F5,stroke:#8E24AA,color:#4A148C
+
+
 
