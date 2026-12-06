@@ -170,3 +170,17 @@ FreeRTOS queues handle data transfer between tasks, while a mutex protects share
 - `sensor_queue` – Transfers sensor readings from `sensor_task` to `monitor_task`.
 - `notify_queue` – Transfers notification events from `monitor_task` to `notify_task`.
 - `status_mutex` – Protects shared plant status data.
+
+--- 
+
+## 🔌 Hardware / Simulated Components
+
+| Component | Purpose | Implementation |
+|---|---|---|
+| ESP32 DevKit V1 | Main microcontroller | ESP-WROOM-32 |
+| DHT11 | Temperature and humidity monitoring | Physical sensor |
+| Potentiometer | Soil moisture input simulation | Analog input used as a substitute for a capacitive soil moisture sensor |
+| USB connection | Power and serial monitoring | ESP32 development board |
+
+> [!NOTE]
+> Some hardware components were substituted during testing. The substitutions and their reasons are documented in [`docs/hardware-substitutions.md`](docs/hardware-substitutions.md).
