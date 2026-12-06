@@ -184,3 +184,22 @@ FreeRTOS queues handle data transfer between tasks, while a mutex protects share
 
 > [!NOTE]
 > Some hardware components were substituted during testing. The substitutions and their reasons are documented in [`docs/hardware-substitutions.md`](docs/hardware-substitutions.md).
+
+---
+## 📍 Pin Configuration
+
+| Component | ESP32 Pin | Description |
+|---|---|---|
+| DHT11 DATA | GPIO 13 | Digital temperature and humidity data |
+| Potentiometer Wiper | GPIO 34 | Analog soil moisture input (ADC1_CH6) |
+| DHT11 VCC | 3.3 V | Power supply |
+| DHT11 GND | GND | Ground |
+| Potentiometer VCC | 3.3 V | Power supply |
+| Potentiometer GND | GND | Ground |
+
+The potentiometer uses ADC1 with 12-bit resolution and 12 dB attenuation. The ADC readings are averaged using 16 samples.
+
+> [!NOTE]
+> **Troubleshooting History**
+>
+> Hardware troubleshooting records and solutions are documented in [`docs/results/hardware-troubleshooting.md`](docs/results/hardware-troubleshooting.md).
