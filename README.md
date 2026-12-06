@@ -545,3 +545,49 @@ The system sends plant monitoring alerts through **Telegram, Gmail, and WhatsApp
 > **WhatsApp Messaging Window**
 >
 > Before receiving WhatsApp notifications, send a message (e.g., "Hi") from your personal WhatsApp account to the configured Meta test number to activate the 24-hour messaging window.
+
+---
+## ✅ Unit Testing
+
+Host-native unit tests are used to verify hardware-independent application logic without requiring the physical ESP32.
+
+Run the tests using:
+
+```powershell
+pio test -e native
+```
+
+The project includes eight test suites:
+
+| Test Suite | Test Cases | Coverage |
+|:---|:---:|:---|
+| `test_dht` | 7 | DHT11 frame decoding and validation |
+| `test_format` | 9 | Notification subject and message formatting |
+| `test_json` | 9 | JSON escaping and formatting |
+| `test_logic` | 10 | Moisture conversion, ADC validation, sensor validity, and stale detection |
+| `test_notify_result` | 5 | HTTP status handling and notification retry decisions |
+| `test_policy` | 13 | State transitions, confirmation policy, and cool-down |
+| `test_retry` | 6 | Retry delay and backoff behavior |
+| `test_state` | 16 | Soil state management |
+| **Total** | **75** | **All tests passed** |
+
+### Test Results
+
+**Recorded Result: 75 test cases passed successfully.**
+
+The screenshot below shows the successful execution of the native unit tests.
+
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/57024749-a627-4108-bd5b-47badaa23312"
+    alt="Terminal output showing all 75 unit tests passing"
+    width="850"
+  />
+</p>
+
+<p align="center">
+  <em>Figure: Successful execution of all 75 host-native unit tests.</em>
+</p>
+
+> [!NOTE]
+> Test logs and detailed results are available in [`docs/results/`](docs/results/).
