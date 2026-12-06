@@ -405,3 +405,10 @@ cd BCA152_Smart-Plant-Monitoring
 
 Open the project folder in Visual Studio Code and allow PlatformIO to initialize the project.
 
+### 2. Prepare the Hardware
+
+Connect the ESP32, DHT11, and potentiometer according to the project's pin configuration.
+
+> [!NOTE]
+> The potentiometer is used to simulate soil moisture readings during testing. Hardware substitutions are documented in [`docs/hardware-substitutions.md`](docs/hardware-substitutions.md).
+
