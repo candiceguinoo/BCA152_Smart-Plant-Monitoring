@@ -591,3 +591,22 @@ The screenshot below shows the successful execution of the native unit tests.
 
 > [!NOTE]
 > Test logs and detailed results are available in [`docs/results/`](docs/results/).
+
+---
+## 🔍 Static Code Analysis
+
+| Check | Result | Evidence |
+|:---|:---:|:---|
+| cppcheck (warning, style, performance, portability) on 21 C files in `src/` and `components/` | No findings | [`static-analysis-run1.txt`](docs/results/static-analysis-run1.txt), [`static-analysis-run2.txt`](docs/results/static-analysis-run2.txt) |
+| PlatformIO `pio check` with `unusedFunction` | 7 low-severity items, reviewed as false positives | [`static-analysis-unused.txt`](docs/results/static-analysis-unused.txt), [`static-analysis-pio-check.txt`](docs/results/static-analysis-pio-check.txt) |
+| Compiler warnings (`-Wall -Wextra`) during clean rebuild | 0 warnings | [`compiler-warnings.txt`](docs/results/compiler-warnings.txt), [`compiler-build-full.txt`](docs/results/compiler-build-full.txt) |
+
+> [!NOTE]
+> **Analysis Scope**
+>
+> PlatformIO `pio check` analyzes `src/` only. The `components/` directory was analyzed separately using cppcheck.
+
+> [!NOTE]
+> **Additional Documentation**
+>
+> Further analysis details and reviews are available in [`docs/results/`](docs/results/).
