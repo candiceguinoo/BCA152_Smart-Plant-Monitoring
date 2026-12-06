@@ -659,3 +659,14 @@ The following design decisions were made during the development of the Smart Pla
 - The captured Wi-Fi outage test did not fully demonstrate successful reconnection, so T5 remains partially verified.
 - HTTP 429 was not reproduced during the live service-error test; related retry behavior is covered by unit tests.
 
+---
+## 🔮 Future Improvements
+
+- Replace the potentiometer with a calibrated capacitive soil moisture sensor.
+- Use a DHT22 or more accurate temperature and humidity sensor.
+- Improve long-term sensor calibration and monitoring.
+- Add a dashboard for viewing historical sensor readings.
+- Improve offline notification handling and delivery recovery.
+- Add X (Twitter) integration for plant monitoring updates and alerts.
+- Add more comprehensive automated hardware integration tests.
+- Introduce additional monitoring and reporting features.
