@@ -312,5 +312,6 @@ The system generates notifications based on the confirmed soil condition.
 
 ### Related Documentation
 
-- [State Machine and Notification Policy](docs/architecture/states-and-policy.md)
-- [Soil Moisture Calibration](docs/calibration.md)
+> For more details, see:
+> - [`docs/architecture/states-and-policy.md`](docs/architecture/states-and-policy.md)
+> - [`docs/calibration.md`](docs/calibration.md)
