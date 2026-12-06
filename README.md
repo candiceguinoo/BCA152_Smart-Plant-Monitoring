@@ -433,3 +433,19 @@ Configure the following credentials:
 
 Check the exact configuration names in `config.example` before adding them to `src/secrets.h`.
 
+### 4. Verify Credential Protection
+
+Make sure the credentials file is excluded from Git:
+
+```bash
+git check-ignore -v src/secrets.h
+```
+
+The command should display the `.gitignore` rule that excludes the file.
+
+> [!WARNING]
+> **Protect Your Credentials**
+>
+> Never commit `src/secrets.h`, API tokens, passwords, or other files containing real credentials. Use placeholder values in `config.example` and keep your actual credentials in the local secrets file.
+
+
