@@ -81,44 +81,65 @@ This project demonstrates the application of the following concepts:
 
 ## 🏗️ System Architecture
 
-The system uses a modular architecture for sensor acquisition, monitoring, and notification delivery.
+The system uses a modular architecture for sensor acquisition, monitoring, network management, and notification delivery.
 
-The ESP32 collects temperature, humidity, and simulated soil moisture readings, processes them using FreeRTOS tasks, and determines the soil condition. It then connects to the Internet through Wi-Fi to send notifications via Gmail, WhatsApp, and Telegram.
+The ESP32 collects temperature, humidity, and simulated soil moisture readings using the DHT11 sensor and potentiometer. FreeRTOS tasks handle sensor acquisition, monitoring, and notification processing through queues. The system evaluates the readings, determines the soil condition, and sends notifications through Gmail, WhatsApp, and Telegram using Wi-Fi connectivity.
 
 ### System Architecture Diagram
 
 ```mermaid
 flowchart LR
-    DHT["DHT11<br/>Temperature + Humidity<br/>Digital, GPIO13"]
-    POT["Potentiometer<br/>Simulated Soil Moisture<br/>Analog, GPIO34 (ADC1)"]
+    subgraph INPUT["Sensor Inputs"]
+        DHT["DHT11<br/>Temperature and Humidity<br/>Digital, GPIO13"]
+        POT["Potentiometer<br/>Simulated Soil Moisture<br/>Analog, GPIO34 (ADC1)"]
+    end
 
     subgraph ESP32["ESP32 DevKit V1 (ESP-WROOM-32)"]
         direction TB
-        DRIVERS["Sensor Drivers<br/>DHT11 + ADC1"]
-        CAL["Calibration & Validation<br/>Moisture Index: DRY / NORMAL / WET"]
-        RTOS["FreeRTOS Tasks + Queues<br/>Sensor, Monitor, Notify, Wi-Fi"]
-        NET["Network Stack<br/>Wi-Fi + SNTP + TLS<br/>HTTPS Client / SMTP Client"]
 
-        DRIVERS --> CAL
-        CAL --> RTOS
-        RTOS --> NET
+        subgraph ACQUISITION["Sensor Acquisition"]
+            DRIVERS["Sensor Drivers<br/>DHT11 and ADC1"]
+            SENSOR["sensor_task<br/>Priority 5"]
+        end
+
+        SQ[("sensor_queue")]
+
+        subgraph MONITORING["Monitoring and Processing"]
+            MONITOR["monitor_task<br/>Priority 4"]
+            STATUS["status_store<br/>Mutex Protected"]
+        end
+
+        NQ[("notify_queue")]
+
+        NOTIFY["notify_task<br/>Priority 3"]
+
+        WIFI["Wi-Fi Manager<br/>Connection and Reconnection<br/>SNTP Time Synchronization"]
+
+        DRIVERS --> SENSOR
+        SENSOR --> SQ
+        SQ --> MONITOR
+        MONITOR <--> STATUS
+        MONITOR --> NQ
+        NQ --> NOTIFY
     end
 
-    ROUTER["Wi-Fi Router<br/>Internet"]
-
-    GMAIL["Gmail<br/>SMTP over TLS"]
-    WHATSAPP["WhatsApp<br/>Cloud API (HTTPS)"]
-    TELEGRAM["Telegram<br/>Bot API (HTTPS)"]
+    subgraph SERVICES["Notification Services"]
+        GMAIL["Gmail<br/>SMTP over TLS"]
+        WHATSAPP["WhatsApp<br/>Cloud API"]
+        TELEGRAM["Telegram<br/>Bot API"]
+    end
 
     DHT --> DRIVERS
     POT --> DRIVERS
-    ESP32 --> ROUTER
 
-    ROUTER --> GMAIL
-    ROUTER --> WHATSAPP
-    ROUTER --> TELEGRAM
+    WIFI -. Network Connectivity .-> NOTIFY
+
+    NOTIFY --> GMAIL
+    NOTIFY --> WHATSAPP
+    NOTIFY --> TELEGRAM
 ```
 ---
+
 ## ⚙️ FreeRTOS Architecture
 
 The application uses three main FreeRTOS tasks to manage sensor acquisition, monitoring, and notification delivery.
