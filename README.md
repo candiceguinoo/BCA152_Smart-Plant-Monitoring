@@ -315,3 +315,49 @@ The system generates notifications based on the confirmed soil condition.
 > For more details, see:
 > - [`docs/architecture/states-and-policy.md`](docs/architecture/states-and-policy.md)
 > - [`docs/calibration.md`](docs/calibration.md)
+
+---
+## 📁 Repository Structure
+
+The project is organized into modular components, application tasks, documentation, and unit tests.
+
+```text
+BCA152_Smart-Plant-Monitoring/
+├── components/                 Modular system components
+│   ├── connectivity/          Wi-Fi and network services
+│   │   ├── include/
+│   │   └── src/
+│   ├── monitoring/             Soil monitoring and classification
+│   │   ├── include/
+│   │   └── src/
+│   └── sensors/                Sensor drivers and acquisition
+│       ├── include/
+│       └── src/
+├── docs/                       Project documentation and results
+│   ├── architecture/            Architecture and system policies
+│   ├── results/                 Test and troubleshooting records
+│   ├── calibration.md           Soil moisture calibration
+│   ├── hardware-substitutions.md Hardware substitutions
+│   └── test-plan.md             Testing procedures
+├── src/                         Main application and FreeRTOS tasks
+│   ├── main.c                   Application entry point
+│   ├── sensor_task.c             Sensor acquisition task
+│   ├── monitor_task.c            Monitoring and classification task
+│   ├── notify_task.c             Notification delivery task
+│   ├── status_store.c             Shared plant status
+│   └── app_types.h                Shared data structures
+├── test/                        Native unit tests
+│   ├── test_dht/
+│   ├── test_format/
+│   ├── test_json/
+│   ├── test_logic/
+│   ├── test_notify_result/
+│   ├── test_policy/
+│   ├── test_retry/
+│   └── test_state/
+├── config.example                Example configuration
+├── platformio.ini                PlatformIO project settings
+├── sdkconfig.defaults             Default ESP-IDF settings
+├── partitions.csv                 Flash partition layout
+└── README.md                      Project documentation
+```
