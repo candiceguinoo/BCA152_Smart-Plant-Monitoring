@@ -159,59 +159,34 @@ flowchart TD
 
 ## 🏗️ System Architecture
 
-The system is divided into three main stages: **Sensor Acquisition**, **Monitoring and Processing**, and **Notification Delivery**.
-
 ```mermaid
-flowchart TD
-    subgraph INPUT["🌡️ Sensor Inputs"]
-        DHT["DHT11<br/>Temperature & Humidity"]
-        SOIL["Potentiometer<br/>Soil Moisture Simulation"]
+flowchart LR
+    DHT["DHT11<br/>Temperature + Humidity<br/>Digital, GPIO13"]
+    POT["Potentiometer<br/>Simulated Soil Moisture<br/>Analog, GPIO34 (ADC1)"]
+
+    subgraph ESP32["ESP32 DevKit V1 (ESP-WROOM-32)"]
+        direction TB
+        DRIVERS["Sensor Drivers<br/>DHT11 + ADC1"]
+        CAL["Calibration & Validation<br/>Moisture Index: DRY / NORMAL / WET"]
+        RTOS["FreeRTOS Tasks + Queues<br/>Sensor, Monitor, Notify, Wi-Fi"]
+        NET["Network Stack<br/>Wi-Fi + SNTP + TLS<br/>HTTPS Client / SMTP Client"]
+
+        DRIVERS --> CAL
+        CAL --> RTOS
+        RTOS --> NET
     end
 
-    subgraph ACQUISITION["📥 Sensor Acquisition"]
-        HAL["ESP32 Sensor HAL"]
-        SENSOR["Sensor Task<br/>Reads every 5 seconds"]
-        SQUEUE[("sensor_queue")]
-    end
+    ROUTER["Wi-Fi Router<br/>Internet"]
 
-    subgraph PROCESSING["🧠 Monitoring & Processing"]
-        MONITOR["Monitor Task<br/>Validate & Process Readings"]
-        CLASSIFY["Soil Classification<br/>DRY / NORMAL / WET"]
-        STATUS[("Status Store<br/>Mutex Protected")]
-        NQUEUE[("notify_queue")]
-    end
+    GMAIL["Gmail<br/>SMTP over TLS"]
+    WHATSAPP["WhatsApp<br/>Cloud API (HTTPS)"]
+    TELEGRAM["Telegram<br/>Bot API (HTTPS)"]
 
-    subgraph DELIVERY["📬 Notification Delivery"]
-        NOTIFY["Notify Task<br/>Format & Send Alerts"]
-        GMAIL["Gmail<br/>SMTP"]
-        WHATSAPP["WhatsApp<br/>Cloud API"]
-        TELEGRAM["Telegram<br/>Bot API"]
-    end
+    DHT --> DRIVERS
+    POT --> DRIVERS
+    ESP32 --> ROUTER
 
-    WIFI["Wi-Fi Manager<br/>Connection & Reconnection"]
-    TIME["SNTP<br/>Time Synchronization"]
-
-    DHT --> HAL
-    SOIL --> HAL
-    HAL --> SENSOR
-    SENSOR --> SQUEUE
-    SQUEUE --> MONITOR
-    MONITOR --> CLASSIFY
-    CLASSIFY --> STATUS
-    CLASSIFY --> NQUEUE
-    NQUEUE --> NOTIFY
-
-    NOTIFY --> GMAIL
-    NOTIFY --> WHATSAPP
-    NOTIFY --> TELEGRAM
-
-    WIFI -.-> NOTIFY
-    TIME -.-> NOTIFY
-
-    style INPUT fill:#E8F5E9,stroke:#43A047,color:#1B5E20
-    style ACQUISITION fill:#E3F2FD,stroke:#1E88E5,color:#0D47A1
-    style PROCESSING fill:#FFF3E0,stroke:#FB8C00,color:#E65100
-    style DELIVERY fill:#F3E5F5,stroke:#8E24AA,color:#4A148C
-
-
-
+    ROUTER --> GMAIL
+    ROUTER --> WHATSAPP
+    ROUTER --> TELEGRAM
+```
