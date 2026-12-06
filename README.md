@@ -203,3 +203,121 @@ The potentiometer uses ADC1 with 12-bit resolution and 12 dB attenuation. The AD
 > **Troubleshooting History**
 >
 > Hardware troubleshooting records and solutions are documented in [`docs/results/hardware-troubleshooting.md`](docs/results/hardware-troubleshooting.md).
+
+---
+## ⚙️ Task Design
+
+The application uses three FreeRTOS tasks to handle sensor acquisition, monitoring, and notification delivery.
+
+| Task | Priority | Stack Size | Trigger | Responsibility |
+|---|---:|---:|---|---|
+| `sensor_task` | 5 | 4096 bytes | Every 5 seconds | Reads ADC and DHT11, averages 16 ADC samples, and sends sensor data to `sensor_queue` |
+| `monitor_task` | 4 | 4096 bytes | Queue receive | Validates readings, calculates moisture, classifies soil conditions, and generates events |
+| `notify_task` | 3 | 8192 bytes | Queue receive | Formats messages, waits for network readiness, and delivers notifications with bounded retries |
+| Wi-Fi Manager | Event handler | — | Wi-Fi and IP events | Handles connection, reconnection, SNTP, and network event bits |
+
+> [!NOTE]
+> **Task Priority**
+>
+> Higher priority values represent higher task priority. The `sensor_task` has the highest priority, followed by `monitor_task` and `notify_task`.
+
+> [!NOTE]
+> **Stack Monitoring**
+>
+> Measured remaining stack space during testing:
+> - `sensor_task`: approximately 3.1 KB
+> - `monitor_task`: approximately 2.8 KB
+>
+> The `notify_task` uses a larger stack because TLS communication runs inside it.
+>
+> Test results: [`docs/results/t2-dry-wet.txt`](docs/results/t2-dry-wet.txt)
+
+## 🔄 Inter-Task Communication
+
+FreeRTOS queues, a mutex, and an event group allow tasks to exchange data safely and coordinate network operations.
+
+| Mechanism | Used By | Purpose |
+|---|---|---|
+| `sensor_queue` (8 items) | `sensor_task` → `monitor_task` | Transfers sensor samples |
+| `notify_queue` (8 items) | `monitor_task` → `notify_task` | Transfers notification events |
+| `status_store` mutex | `monitor_task` and `notify_task` | Protects shared plant status |
+| Event group | Wi-Fi Manager → `notify_task` | Signals network connection and time synchronization |
+| `esp_timer` | Wi-Fi Manager | Handles reconnection backoff |
+
+> [!IMPORTANT]
+> **Safe Data Transfer**
+>
+> Queue messages are passed by value, so tasks do not share the same data buffer. The event group allows `notify_task` to wait for Wi-Fi and time synchronization before sending notifications.
+
+## 🌱 Soil Condition State Machine
+
+The system classifies soil moisture into three states: `DRY`, `NORMAL`, and `WET`. After boot, the state begins as `UNKNOWN` until valid readings confirm the initial condition.
+
+### Moisture Classification
+
+| State | Moisture Index | Approx. Raw ADC |
+|---|---|---|
+| `DRY` | Below 30% | Above 2451 |
+| `NORMAL` | 30%–70% | 1661–2451 |
+| `WET` | Above 70% | Below 1661 |
+
+### State Confirmation
+
+A soil condition must be confirmed by **three consecutive valid readings** before the system changes its state.
+
+| Transition | Confirmation Threshold |
+|---|---|
+| `NORMAL` → `DRY` | Below 30% |
+| `DRY` → `NORMAL` | At least 35% |
+| `NORMAL` → `WET` | Above 70% |
+| `WET` → `NORMAL` | At most 65% |
+
+> [!NOTE]
+> **Hysteresis and Invalid Readings**
+>
+> The 5% hysteresis prevents frequent state changes near the thresholds. Invalid readings reset the confirmation streak but do not change the current confirmed state.
+
+### State Flow
+
+```mermaid
+flowchart TD
+    A["UNKNOWN"] --> B["3 Consecutive Valid Readings"]
+    B --> C{"Confirmed Soil Condition"}
+
+    C --> D["DRY"]
+    C --> E["NORMAL"]
+    C --> F["WET"]
+
+    E -->|"Moisture < 30%<br/>3 consecutive readings"| D
+    D -->|"Moisture ≥ 35%<br/>3 consecutive readings"| E
+
+    E -->|"Moisture > 70%<br/>3 consecutive readings"| F
+    F -->|"Moisture ≤ 65%<br/>3 consecutive readings"| E
+
+    D --> G["ALERT"]
+    F --> G
+    E --> H["RECOVERY"]
+
+    I["Invalid Reading"] --> J["Reset Confirmation Streak"]
+    J --> K["Keep Current State"]
+```
+## 🔔 Notification Policy
+
+The system generates notifications based on the confirmed soil condition.
+
+| Notification | Trigger | Cool-down |
+|---|---|---|
+| `STATUS REPORT` | First confirmed state after boot | None |
+| `ALERT` | Confirmed change to `DRY` or `WET` | 15 minutes per state |
+| `RECOVERY` | Confirmed return to `NORMAL` | 15 minutes, shared by both recovery events |
+| `DEMO TEST` | Demonstration trigger | Bypasses cool-down |
+
+> [!NOTE]
+> **Notification Contents**
+>
+> Each message includes the plant ID, soil condition, moisture percentage, temperature, humidity, timestamp, and notification reason.
+
+### Related Documentation
+
+- [State Machine and Notification Policy](docs/architecture/states-and-policy.md)
+- [Soil Moisture Calibration](docs/calibration.md)
