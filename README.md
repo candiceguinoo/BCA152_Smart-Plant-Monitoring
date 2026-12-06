@@ -279,28 +279,23 @@ A soil condition must be confirmed by **three consecutive valid readings** befor
 
 ### State Flow
 
+### State Flow
+
 ```mermaid
 flowchart TD
-    A["UNKNOWN"] --> B["3 Consecutive Valid Readings"]
-    B --> C{"Confirmed Soil Condition"}
+    A["UNKNOWN"] -->|"3 valid readings"| B["DRY / NORMAL / WET"]
 
-    C --> D["DRY"]
-    C --> E["NORMAL"]
-    C --> F["WET"]
+    B --> C["NORMAL → DRY"]
+    B --> D["NORMAL → WET"]
+    B --> E["DRY → NORMAL"]
+    B --> F["WET → NORMAL"]
 
-    E -->|"Moisture < 30%<br/>3 consecutive readings"| D
-    D -->|"Moisture ≥ 35%<br/>3 consecutive readings"| E
-
-    E -->|"Moisture > 70%<br/>3 consecutive readings"| F
-    F -->|"Moisture ≤ 65%<br/>3 consecutive readings"| E
-
-    D --> G["ALERT"]
-    F --> G
+    C --> G["ALERT"]
+    D --> G
     E --> H["RECOVERY"]
-
-    I["Invalid Reading"] --> J["Reset Confirmation Streak"]
-    J --> K["Keep Current State"]
+    F --> H
 ```
+
 ## 🔔 Notification Policy
 
 The system generates notifications based on the confirmed soil condition.
@@ -317,7 +312,3 @@ The system generates notifications based on the confirmed soil condition.
 >
 > Each message includes the plant ID, soil condition, moisture percentage, temperature, humidity, timestamp, and notification reason.
 
-### Related Documentation
-
-- [State Machine and Notification Policy](docs/architecture/states-and-policy.md)
-- [Soil Moisture Calibration](docs/calibration.md)
