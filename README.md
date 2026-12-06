@@ -25,14 +25,14 @@ Monitor soil moisture, temperature, and humidity — then receive plant-conditio
 
 > **Project note:** A potentiometer is currently used to simulate soil moisture, and a DHT11 is used in place of the originally intended DHT22.
 
-## Table of Contents
+## 📑 Table of Contents
 
 - [Project Overview](#project-overview)
 - [Features](#features)
 - [Learning Objectives](#learning-objectives)
 - [System Architecture](#system-architecture)
 - [FreeRTOS Architecture](#freertos-architecture)
-- [Hardware / Simulated Components](#hardware--simulated-components)
+- [Hardware Components](#hardware-components)
 - [Pin Configuration](#pin-configuration)
 - [Task Design](#task-design)
 - [Inter-Task Communication](#inter-task-communication)
@@ -40,7 +40,7 @@ Monitor soil moisture, temperature, and humidity — then receive plant-conditio
 - [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
 - [Building the Project](#building-the-project)
-- [Running the Wokwi Simulation](#running-the-wokwi-simulation)
+- [Hardware Testing and Demonstration](#hardware-testing-and-demonstration)
 - [Unit Testing](#unit-testing)
 - [Static Code Analysis](#static-code-analysis)
 - [Functional Verification](#functional-verification)
