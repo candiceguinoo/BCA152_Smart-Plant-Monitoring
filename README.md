@@ -148,6 +148,19 @@ FreeRTOS queues handle data transfer between tasks, while a mutex protects share
 - `status_mutex` – Protects shared plant status data.
 
 --- 
+### 📸 Actual Hardware Setup
+
+<p align="center">
+  <img
+    src="https://github.com/user-attachments/assets/06a4b7e5-80d6-40a8-b290-49034c6e74b3"
+    alt="Actual hardware setup of the Smart Plant Monitoring System using an ESP32, DHT11, and potentiometer"
+    width="750"
+  />
+</p>
+
+<p align="center">
+  <em>Physical hardware setup used for testing the Smart Plant Monitoring System.</em>
+</p>
 
 ## 🔌 Hardware / Simulated Components
 
