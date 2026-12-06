@@ -488,3 +488,13 @@ pio device monitor
 > **Development Framework**
 >
 > This project uses the ESP-IDF framework through PlatformIO. It does not use the Arduino framework.
+
+---
+## 📸 Actual Implementation and Notification Demonstration
+
+The Smart Plant Monitoring System was implemented and tested using a physical ESP32 DevKit V1 connected to the sensor components. The following screenshots provide visual evidence of the actual hardware setup, system operation, and successful notification delivery.
+
+## 📱 Notification Demonstrations
+The system sends plant monitoring reports through three communication platforms, allowing users to receive sensor updates and soil condition alerts remotely.
+
+1. Telegram 
