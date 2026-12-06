@@ -461,3 +461,30 @@ After completing the setup:
 > [!NOTE]
 > The firmware can build without `src/secrets.h`, but network notifications will be disabled. The system can still perform local sensor monitoring.
 
+---
+## 🛠️ Building the Project
+
+Open the project folder in Visual Studio Code with PlatformIO installed.
+
+Build the ESP32 firmware:
+
+```powershell
+pio run -e esp32dev
+```
+
+Upload the firmware to the ESP32:
+
+```powershell
+pio run -e esp32dev -t upload
+```
+
+Open the serial monitor (baud rate 115200):
+
+```powershell
+pio device monitor
+```
+
+> [!NOTE]
+> **Development Framework**
+>
+> This project uses the ESP-IDF framework through PlatformIO. It does not use the Arduino framework.
