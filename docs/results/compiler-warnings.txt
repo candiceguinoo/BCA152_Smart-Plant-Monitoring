@@ -1,24 +1,14 @@
-﻿# Compiler Warnings Report
+﻿Compiler warning review
+=======================
+Date:         2026-12-06
+Flags:        -Wall -Wextra (platformio.ini, env esp32dev)
+Environment:  ESP-IDF 6.0.1, platform espressif32 7.0.1
+Procedure:    pio run -e esp32dev -t clean, then pio run -e esp32dev, log searched for 'warning'
+Clean build:  [SUCCESS] Took 350.04 seconds
+Build/compile lines in the log: 1013
+Project files compiled: main.c, sensor_task.c, monitor_task.c, notify_task.c, status_store.c
+Warnings reported: 0
 
-## Build environment
-- Board: ESP32 DevKit (esp32dev)
-- Framework: ESP-IDF
-- ESP-IDF version: 6.0.1
-- PlatformIO platform: espressif32@7.0.1
-- Compiler flags: -Wall -Wextra
-- Flash configuration: 4 MB
-
-## Build result
-- Clean firmware build: PASSED
-- Firmware image: Successfully created
-- Build duration: 164.45 seconds
-
-## Warning and error scan
-The complete captured build output was searched for compiler messages containing "warning:" or "error:".
-
-Result: No matching compiler warning or error lines were found.
-
-## Full build log
-See compiler-build-full.txt.
-
-Note: This report covers the captured build output. It does not claim that third-party tools or runtime logs are free of warnings.
+Memory use reported by the build:
+  RAM:   [=         ]  12.8% (used 41852 bytes from 327680 bytes)
+  Flash: [======    ]  63.0% (used 991621 bytes from 1572864 bytes)
