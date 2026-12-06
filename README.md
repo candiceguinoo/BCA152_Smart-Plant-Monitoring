@@ -102,62 +102,14 @@ This project demonstrates the application of the following concepts:
 - Unit testing and static code analysis.
 
 ---
+
 ## 🏗️ System Architecture
 
-The system follows a modular architecture that separates sensor acquisition, monitoring logic, and Internet communication.
+The system uses a modular architecture for sensor acquisition, monitoring, and notification delivery.
 
-Sensor readings are collected by `sensor_task` and transferred to `monitor_task` through a queue. The monitoring task validates the readings, calculates the soil moisture percentage, determines the plant's condition, and generates notification events when necessary.
-
-The `notify_task` receives these events and sends notifications through Telegram, Gmail, and WhatsApp.
+The ESP32 collects temperature, humidity, and simulated soil moisture readings, processes them using FreeRTOS tasks, and determines the soil condition. It then connects to the Internet through Wi-Fi to send notifications via Gmail, WhatsApp, and Telegram.
 
 ### System Architecture Diagram
-
-```mermaid
-flowchart TD
-    subgraph INPUT["Sensor Inputs"]
-        DHT["DHT11<br/>Temperature and Humidity"]
-        POT["Potentiometer<br/>Soil Moisture Simulation"]
-    end
-
-    subgraph PROCESSING["FreeRTOS Processing"]
-        SENSOR["sensor_task<br/>Priority 5"]
-        SQ[("sensor_queue")]
-        MONITOR["monitor_task<br/>Priority 4"]
-        NQ[("notify_queue")]
-        NOTIFY["notify_task<br/>Priority 3"]
-        STORE[("status_store<br/>Mutex")]
-    end
-
-    subgraph NETWORK["Network Services"]
-        WIFI["Wi-Fi Manager + SNTP"]
-        EVENT["Event Group"]
-    end
-
-    subgraph CHANNELS["Notification Channels"]
-        TG["Telegram<br/>HTTPS"]
-        GM["Gmail<br/>SMTP / TLS"]
-        WA["WhatsApp<br/>Cloud API / HTTPS"]
-    end
-
-    DHT --> SENSOR
-    POT --> SENSOR
-    SENSOR --> SQ
-    SQ --> MONITOR
-    MONITOR <--> STORE
-    MONITOR --> NQ
-    NQ --> NOTIFY
-
-    WIFI --> EVENT
-    EVENT --> NOTIFY
-
-    NOTIFY --> TG
-    NOTIFY --> GM
-    NOTIFY --> WA
-```
-
----
-
-## 🏗️ System Architecture
 
 ```mermaid
 flowchart LR
@@ -190,3 +142,4 @@ flowchart LR
     ROUTER --> WHATSAPP
     ROUTER --> TELEGRAM
 ```
+---
