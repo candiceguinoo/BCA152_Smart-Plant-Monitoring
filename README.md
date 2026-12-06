@@ -361,3 +361,36 @@ BCA152_Smart-Plant-Monitoring/
 ├── partitions.csv                 Flash partition layout
 └── README.md                      Project documentation
 ```
+---
+## 🚀 Getting Started
+
+Follow these steps to set up the project, configure your credentials, and prepare the ESP32 for testing.
+
+### Prerequisites
+
+#### Software
+
+- Visual Studio Code
+- PlatformIO IDE extension
+- Git
+- ESP-IDF framework through PlatformIO
+- GCC or MinGW for running native unit tests
+
+#### Hardware
+
+- ESP32 DevKit V1 (ESP-WROOM-32)
+- DHT11 temperature and humidity sensor
+- Potentiometer for simulated soil moisture
+- Breadboard and jumper wires
+- USB data cable
+
+#### Network and Accounts
+
+- 2.4 GHz Wi-Fi network without a captive login page
+- Telegram bot created through [@BotFather](https://t.me/BotFather)
+- Gmail account with 2-Step Verification and an App Password
+- WhatsApp Cloud API test number with a registered recipient
+
+> [!NOTE]
+> A Wi-Fi connection is required for notification delivery. The system can still build and perform local monitoring without network credentials.
+
