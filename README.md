@@ -448,4 +448,16 @@ The command should display the `.gitignore` rule that excludes the file.
 >
 > Never commit `src/secrets.h`, API tokens, passwords, or other files containing real credentials. Use placeholder values in `config.example` and keep your actual credentials in the local secrets file.
 
+### 5. Build and Upload
+
+After completing the setup:
+
+1. Connect the ESP32 to your computer.
+2. Select the correct PlatformIO environment.
+3. Build the project.
+4. Upload the firmware to the ESP32.
+5. Open the serial monitor to check the system output.
+
+> [!NOTE]
+> The firmware can build without `src/secrets.h`, but network notifications will be disabled. The system can still perform local sensor monitoring.
 
