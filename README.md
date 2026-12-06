@@ -540,3 +540,8 @@ The system sends plant monitoring alerts through **Telegram, Gmail, and WhatsApp
 <p align="center">
   <em>Plant monitoring reports received through Telegram, Gmail, and WhatsApp.</em>
 </p>
+
+> [!NOTE]
+> **WhatsApp Messaging Window**
+>
+> Before receiving WhatsApp notifications, send a message (e.g., "Hi") from your personal WhatsApp account to the configured Meta test number to activate the 24-hour messaging window.
