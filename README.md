@@ -631,3 +631,18 @@ All functional tests were performed on the physical ESP32 board. Test logs and s
 > **Service Error Testing**
 >
 > HTTP 429 rate-limit handling was covered by unit tests but was not reproduced during live hardware testing.
+
+---
+## 💡 Engineering Decisions
+
+The following design decisions were made during the development of the Smart Plant Monitoring System.
+
+| Decision | Reason |
+|---|---|
+| **ESP-IDF instead of Arduino** | Provides direct access to FreeRTOS, ESP32 hardware interfaces, and ESP-IDF networking components. It is also required by the project brief. |
+| **FreeRTOS Task Separation** | Separates sensor acquisition, monitoring, and notification delivery to prevent network operations from directly blocking sensor acquisition. |
+| **Queue-Based Communication** | Uses FreeRTOS queues to transfer sensor samples and notification events between independent tasks. |
+| **Hysteresis and Confirmation** | Uses three consecutive valid readings and a 5% hysteresis band to reduce false status changes caused by unstable sensor readings. |
+| **Notification Cool-down** | Applies a 15-minute cool-down to prevent repeated notifications for the same soil state. |
+| **Three Notification Channels** | Uses Gmail, WhatsApp, and Telegram for notification delivery. X integration was excluded because its API access requires a paid subscription. |
+| **Hardware Substitution** | Uses a potentiometer and DHT11 because the originally intended capacitive soil moisture sensor and DHT22 were unavailable. |
