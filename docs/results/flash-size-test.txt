@@ -1,4 +1,9 @@
-﻿# ESP32 Flash Size Verification
+Flash size verification
+=======================
+Date:   2026-12-06
+Board:  ESP32 DevKit V1 (ESP-WROOM-32), boya flash chip (reported in the boot log)
+
+# ESP32 Flash Size Verification
 
 ## Test
 Read 4096 bytes from two flash addresses using esptool.py v4.11.0.
@@ -11,10 +16,21 @@ Read 4096 bytes from two flash addresses using esptool.py v4.11.0.
 - Lower address: 24A12359A3E6C68BECFF6CA37278694739D15A5EC935536D3A3C6C21BC4A1358
 - Upper address: F47A8EC3E9AFF2318D896942282AD4FE37D6391C82914F54A5DA8A37DE1300C6
 
-## Result
+Problem
+- PlatformIO warned: "Flash memory size mismatch detected. Expected 4MB, found 2MB".
+- The firmware was configured for 2 MB after that warning.
 
-The hashes are different. The upper address contains different data, supporting a 4 MB flash capacity.
+Measurement
+- esptool.py flash_id reported a physical flash size of 4 MB.
+- Wrap-around test: 4 KB read at 0x1000 and 4 KB read at 0x201000 (2 MB higher).
+  On a real 2 MB chip the upper address wraps and returns the same data.
+  The SHA-256 hashes were DIFFERENT, so the upper half exists and the chip is 4 MB.
 
-This agrees with the earlier esptool flash_id result, which detected 4 MB.
+Correction
+- platformio.ini and sdkconfig.defaults now configure 4 MB.
+- sdkconfig.esp32dev was regenerated and the firmware rebuilt successfully.
+- The boot log shows "SPI Flash Size : 4MB".
 
-The firmware and sdkconfig flash-size settings should be aligned with the verified chip capacity.
+Result: PASS. The physical flash evidence and the ESP-IDF configuration both say 4 MB.
+Lesson: a tool warning was checked with a second, direct measurement before it was trusted.
+
