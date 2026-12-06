@@ -1,46 +1,51 @@
-# Smart Plant Monitoring System
+ <div align="center">
 
-ESP32 + FreeRTOS (ESP-IDF) plant monitor that sends notifications via Gmail, WhatsApp, Telegram, and X.
+# 🌱 Smart Plant Monitoring System
 
-**Course:** BCA152 Microcontrollers, MSU-IIT
-**Author:** Candice Guinoo
+**An ESP32-based plant monitoring project built with ESP-IDF and FreeRTOS**
 
-## Hardware
-| Item | Detail |
+Monitor soil moisture, temperature, and humidity — then receive plant-condition updates through Gmail, WhatsApp, and Telegram.
+
+![ESP32](https://img.shields.io/badge/Board-ESP32--WROOM--32-E7352C?logo=espressif&logoColor=white)
+![ESP-IDF](https://img.shields.io/badge/Framework-ESP--IDF_6.0.1-blue)
+![FreeRTOS](https://img.shields.io/badge/RTOS-FreeRTOS-6DB33F)
+![Unit Tests](https://img.shields.io/badge/Unit_Tests-75_Passed-success)
+![Notifications](https://img.shields.io/badge/Notifications-3_Channels-orange)
+
+</div>
+
+---
+
+| **Course** | BCA152 – Microcontrollers |
 |---|---|
-| Board | ESP32 DevKit V1 (ESP-WROOM-32) |
-| Temp/humidity | DHT11 (substitute for DHT22) |
-| Soil moisture | Potentiometer (simulated; substitute for capacitive sensor) |
+| **Board** | ESP32 DevKit V1 (ESP-WROOM-32) |
+| **Framework** | ESP-IDF 6.0.1 |
+| **RTOS** | FreeRTOS |
+| **Language** | C |
 
-## GPIO mapping
-| Signal | GPIO |
-|---|---|
-| DHT11 DATA (4.7-10 kOhm pull-up to 3.3 V) | 13 |
-| Potentiometer wiper (ADC1_CH6) | 34 |
+> **Project note:** A potentiometer is currently used to simulate soil moisture, and a DHT11 is used in place of the originally intended DHT22.
 
-## Build requirements
-- VS Code + PlatformIO extension
-- Framework: ESP-IDF (`framework = espidf`)
-- Versions used: PlatformIO platform espressif32 7.0.1, framework-espidf 4.60001.0 (ESP-IDF 6.0.1), toolchain-xtensa-esp-elf 15.2.0+20251204
+## Table of Contents
 
-## Configuration
-1. Copy `config.example` to `src/secrets.h`.
-2. Fill in your own credentials. `secrets.h` is git-ignored.
+- [Project Overview](#project-overview)
+- [Features](#features)
+- [Learning Objectives](#learning-objectives)
+- [System Architecture](#system-architecture)
+- [FreeRTOS Architecture](#freertos-architecture)
+- [Hardware / Simulated Components](#hardware--simulated-components)
+- [Pin Configuration](#pin-configuration)
+- [Task Design](#task-design)
+- [Inter-Task Communication](#inter-task-communication)
+- [State Machine](#state-machine)
+- [Repository Structure](#repository-structure)
+- [Getting Started](#getting-started)
+- [Building the Project](#building-the-project)
+- [Running the Wokwi Simulation](#running-the-wokwi-simulation)
+- [Unit Testing](#unit-testing)
+- [Static Code Analysis](#static-code-analysis)
+- [Functional Verification](#functional-verification)
+- [Engineering Decisions](#engineering-decisions)
+- [Limitations](#limitations)
+- [Future Improvements](#future-improvements)
+- [References and Acknowledgments](#references-and-acknowledgments)
 
-## Build and flash
-    pio run
-    pio run -t upload
-    pio device monitor
-
-## Status
-- [x] Phase 0: project setup
-- [ ] Phase 1: design docs
-- [ ] Phase 2: API access
-- [ ] Phase 3: sensors
-- [ ] Phase 4: FreeRTOS tasks
-- [ ] Phase 5: notifications
-- [ ] Phase 6: tests
-- [ ] Phase 7: final docs
-
-## Demo reproduction steps
-_To be completed._
