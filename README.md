@@ -610,3 +610,24 @@ The screenshot below shows the successful execution of the native unit tests.
 > **Additional Documentation**
 >
 > Further analysis details and reviews are available in [`docs/results/`](docs/results/).
+
+---
+## 🧪 Functional Verification
+
+All functional tests were performed on the physical ESP32 board. Test logs and screenshots are available in [`docs/results/`](docs/results/), while the complete test plan is documented in [`docs/test-plan.md`](docs/test-plan.md).
+
+| Test | Result | Evidence |
+|:---|:---:|:---|
+| T1 Startup and sensing | PASS | [`t1-startup.txt`](docs/results/t1-startup.txt) |
+| T2 Calibration, dry and wet states | PASS | [`t2-dry-wet.txt`](docs/results/t2-dry-wet.txt) |
+| T3 Invalid sensor reading | PASS | [`t3-invalid-adc.txt`](docs/results/t3-invalid-adc.txt), [`t3-dht-before-fix.txt`](docs/results/t3-dht-before-fix.txt), [`t3-dht-after-fix.txt`](docs/results/t3-dht-after-fix.txt) |
+| T4 Notification policy | PASS | [`t4-cooldown.txt`](docs/results/t4-cooldown.txt) |
+| T5 Loss of connectivity | PASS | [`t6-wifi-outage.txt`](docs/results/t6-wifi-outage.txt), [`wifi-backoff-wrong-ssid.txt`](docs/results/wifi-backoff-wrong-ssid.txt), [`wifi-connect.txt`](docs/results/wifi-connect.txt) |
+| T6 Service error or rate limit | PASS | [`t6-service-error.txt`](docs/results/t6-service-error.txt) |
+| T7 Three-channel delivery | PASS | [`t7-three-channel-delivery.txt`](docs/results/t7-three-channel-delivery.txt), [`telegram-esp32.png`](docs/results/telegram-esp32.png), [`gmail-email-received.png`](docs/results/gmail-email-received.png), [`whatsapp-esp32-received.png`](docs/results/whatsapp-esp32-received.png) |
+| T8 Restart and recovery | PASS | [`t8-restart-recovery.txt`](docs/results/t8-restart-recovery.txt) |
+
+> [!NOTE]
+> **Service Error Testing**
+>
+> HTTP 429 rate-limit handling was covered by unit tests but was not reproduced during live hardware testing.
