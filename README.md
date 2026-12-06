@@ -412,3 +412,24 @@ Connect the ESP32, DHT11, and potentiometer according to the project's pin confi
 > [!NOTE]
 > The potentiometer is used to simulate soil moisture readings during testing. Hardware substitutions are documented in [`docs/hardware-substitutions.md`](docs/hardware-substitutions.md).
 
+### 3. Configure Credentials
+
+Create a local file named `src/secrets.h` using `config.example` as your reference.
+
+Configure the following credentials:
+
+| Configuration | Purpose |
+|---|---|
+| `WIFI_SSID` | Wi-Fi network name |
+| `WIFI_PASSWORD` | Wi-Fi password |
+| `TELEGRAM_BOT_TOKEN` | Telegram bot authentication |
+| `TELEGRAM_CHAT_ID` | Telegram notification recipient |
+| `SMTP_USER` | Gmail account |
+| `SMTP_APP_PASSWORD` | Gmail App Password |
+| `SMTP_TO` | Email recipient |
+| `WHATSAPP_TOKEN` | WhatsApp Cloud API access token |
+| `WHATSAPP_PHONE_ID` | WhatsApp Phone Number ID |
+| `WHATSAPP_TO` | WhatsApp notification recipient |
+
+Check the exact configuration names in `config.example` before adding them to `src/secrets.h`.
+
