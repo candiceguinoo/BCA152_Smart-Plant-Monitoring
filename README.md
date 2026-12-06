@@ -25,31 +25,6 @@ Monitor soil moisture, temperature, and humidity — then receive plant-conditio
 
 > **Project note:** A potentiometer is currently used to simulate soil moisture, and a DHT11 is used in place of the originally intended DHT22.
 
-## 📑 Table of Contents
-
-- [Project Overview](#project-overview)
-- [Features](#features)
-- [Learning Objectives](#learning-objectives)
-- [System Architecture](#system-architecture)
-- [FreeRTOS Architecture](#freertos-architecture)
-- [Hardware / Simulated Components](#hardware--simulated-components)
-- [Pin Configuration](#pin-configuration)
-- [Task Design](#task-design)
-- [Inter-Task Communication](#inter-task-communication)
-- [Soil Condition State Machine](#soil-condition-state-machine)
-- [Notification Policy](#notification-policy)
-- [Repository Structure](#repository-structure)
-- [Getting Started](#getting-started)
-- [Building the Project](#building-the-project)
-- [Actual Implementation and Notification Demonstration](#actual-implementation-and-notification-demonstration)
-- [Unit Testing](#unit-testing)
-- [Static Code Analysis](#static-code-analysis)
-- [Functional Verification](#functional-verification)
-- [Engineering Decisions](#engineering-decisions)
-- [Limitations](#limitations)
-- [Future Improvements](#future-improvements)
-- [References and Acknowledgments](#references-and-acknowledgments)
-
 ---
 ## 🌿 Project Overview
 
