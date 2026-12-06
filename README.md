@@ -670,3 +670,22 @@ The following design decisions were made during the development of the Smart Pla
 - Add X (Twitter) integration for plant monitoring updates and alerts.
 - Add more comprehensive automated hardware integration tests.
 - Introduce additional monitoring and reporting features.
+
+---
+## 📚 References and Acknowledgments
+
+### References
+
+- Espressif ESP-IDF Programming Guide: [https://docs.espressif.com/projects/esp-idf/](https://docs.espressif.com/projects/esp-idf/)
+- PlatformIO ESP-IDF Documentation: [https://docs.platformio.org/en/latest/frameworks/espidf.html](https://docs.platformio.org/en/latest/frameworks/espidf.html)
+- Telegram Bot API: [https://core.telegram.org/bots/api](https://core.telegram.org/bots/api)
+- Meta WhatsApp Cloud API Documentation: [https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started](https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started)
+- Google App Passwords: [https://support.google.com/accounts/answer/185833](https://support.google.com/accounts/answer/185833)
+- DHT11 datasheet for timing and operating ranges
+- Unity test framework and cppcheck documentation
+
+### Acknowledgments
+
+Asst. Prof. Paul Rodolf P. Castor, M.Sc.
+
+AI assistance (Claude, by Anthropic, and ChatGPT, by OpenAI) was used for setup guidance, code review, troubleshooting, and documentation drafting. The hardware implementation, testing, and results are my own.
