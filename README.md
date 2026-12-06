@@ -646,3 +646,16 @@ The following design decisions were made during the development of the Smart Pla
 | **Notification Cool-down** | Applies a 15-minute cool-down to prevent repeated notifications for the same soil state. |
 | **Three Notification Channels** | Uses Gmail, WhatsApp, and Telegram for notification delivery. X integration was excluded because its API access requires a paid subscription. |
 | **Hardware Substitution** | Uses a potentiometer and DHT11 because the originally intended capacitive soil moisture sensor and DHT22 were unavailable. |
+
+---
+## ⚠️ Limitations
+
+- The potentiometer simulates soil moisture and does not directly measure actual soil conditions.
+- The DHT11 is used instead of the DHT22 and has lower measurement precision.
+- Soil moisture calibration depends on the sensor setup and should be repeated when wiring or supply conditions change.
+- Wi-Fi is required for remote notification delivery.
+- Notification delivery depends on the availability and authentication requirements of external services.
+- WhatsApp plain-text delivery is subject to the WhatsApp Cloud API messaging rules.
+- The captured Wi-Fi outage test did not fully demonstrate successful reconnection, so T5 remains partially verified.
+- HTTP 429 was not reproduced during the live service-error test; related retry behavior is covered by unit tests.
+
