@@ -5,3 +5,31 @@ src\sensor_task.c:35: [low:style] The function 'sensor_task_start' is never used
 src\status_store.c:11: [low:style] The function 'status_store_init' is never used. [unusedFunction]
 src\status_store.c:17: [low:style] The function 'status_store_set' is never used. [unusedFunction]
 src\status_store.c:29: [low:style] The function 'status_store_get' is never used. [unusedFunction]
+
+Triage (2026-12-06)
+===================
+Tool:     PlatformIO check with cppcheck, severity low, unusedFunction check enabled
+Command:  pio check -e esp32dev --skip-packages --severity=low
+Findings: 7 low-severity (0 medium, 0 high), all of type unusedFunction
+
+Why they appear: pio check analyses each source file on its own. A function that is defined in one
+file and called from another file therefore looks unused. All 7 findings are false positives:
+
+Function              Defined in         Called from
+--------------------  -----------------  ---------------------------------------------
+app_main              main.c             ESP-IDF startup code (main_task), not from the project
+sensor_task_start     sensor_task.c      main.c:98  (app_main)
+monitor_task_start    monitor_task.c     main.c:97  (app_main)
+notify_task_start     notify_task.c      main.c:96  (app_main)
+status_store_init     status_store.c     main.c:62  (app_main)
+status_store_set      status_store.c     monitor_task.c:77
+status_store_get      status_store.c     notify_task.c:213
+
+Call sites were found with:
+  Select-String -Path src\*.c -Pattern '<function>\(' (definitions excluded)
+
+Result: no dead code found. No source changes were needed.
+
+Scope note: pio check scans src/ only. The code in components/ (monitoring, sensors, connectivity)
+was analysed by running cppcheck directly on both folders: 21 C files, no findings
+(see static-analysis-run1.txt).
