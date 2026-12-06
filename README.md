@@ -492,9 +492,51 @@ pio device monitor
 ---
 ## 📸 Actual Implementation and Notification Demonstration
 
-The Smart Plant Monitoring System was implemented and tested using a physical ESP32 DevKit V1 connected to the sensor components. The following screenshots provide visual evidence of the actual hardware setup, system operation, and successful notification delivery.
+The system was implemented and tested using a physical ESP32 DevKit V1. The screenshots show the system in operation and the successful delivery of plant monitoring notifications.
 
 ## 📱 Notification Demonstrations
-The system sends plant monitoring reports through three communication platforms, allowing users to receive sensor updates and soil condition alerts remotely.
 
-1. Telegram 
+The system sends plant monitoring alerts through **Telegram, Gmail, and WhatsApp**, as shown in the terminal logs and received messages below.
+
+### 🖥️ Notification Delivery Logs
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/06cffedc-954e-4d2e-b3c8-c3c467bb993e"
+       alt="Terminal logs showing notification delivery through Telegram, Gmail, and WhatsApp"
+       width="90%">
+</p>
+
+<p align="center">
+  <em>Terminal output showing the notification delivery process across all three channels.</em>
+</p>
+
+### 📬 Received Notifications
+
+<table>
+  <tr>
+    <th align="center">Telegram</th>
+    <th align="center">Gmail</th>
+    <th align="center">WhatsApp</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/61e584ac-7851-4152-924a-b81765a680ff"
+           alt="Telegram notification"
+           width="100%">
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/c4741155-dfcc-4132-a521-d3a14e45299c"
+           alt="Gmail notification"
+           width="100%">
+    </td>
+    <td align="center">
+      <img src="https://github.com/user-attachments/assets/506a772b-0a1d-4b2c-bd4b-128abc1d2377"
+           alt="WhatsApp notification"
+           width="100%">
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <em>Plant monitoring reports received through Telegram, Gmail, and WhatsApp.</em>
+</p>
