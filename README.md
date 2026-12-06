@@ -143,3 +143,30 @@ flowchart LR
     ROUTER --> TELEGRAM
 ```
 ---
+## ⚙️ FreeRTOS Architecture
+
+The application uses three main FreeRTOS tasks to manage sensor acquisition, monitoring, and notification delivery.
+
+| Task | Priority | Stack Size | Responsibility |
+|---|---:|---:|---|
+| `sensor_task` | 5 | 4096 bytes | Acquires sensor readings and sends samples to the sensor queue |
+| `monitor_task` | 4 | 4096 bytes | Validates readings, classifies soil conditions, updates status, and generates events |
+| `notify_task` | 3 | 8192 bytes | Formats messages and handles notification delivery |
+
+> [!NOTE]
+> **Task Priority**
+>
+> Higher priority values represent higher task priority. The `sensor_task` has the highest priority, followed by `monitor_task` and `notify_task`.
+
+> [!NOTE]
+> **Wi-Fi Manager**
+>
+> The Wi-Fi manager operates separately in the background and handles connection events, reconnection, and time synchronization.
+
+### Task Communication
+
+FreeRTOS queues handle data transfer between tasks, while a mutex protects shared status data from simultaneous access.
+
+- `sensor_queue` – Transfers sensor readings from `sensor_task` to `monitor_task`.
+- `notify_queue` – Transfers notification events from `monitor_task` to `notify_task`.
+- `status_mutex` – Protects shared plant status data.
