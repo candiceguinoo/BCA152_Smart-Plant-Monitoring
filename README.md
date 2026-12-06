@@ -394,3 +394,14 @@ Follow these steps to set up the project, configure your credentials, and prepar
 > [!NOTE]
 > A Wi-Fi connection is required for notification delivery. The system can still build and perform local monitoring without network credentials.
 
+### 1. Clone the Repository
+
+Open a terminal and run:
+
+```bash
+git clone https://github.com/candiceguinoo/BCA152_Smart-Plant-Monitoring.git
+cd BCA152_Smart-Plant-Monitoring
+```
+
+Open the project folder in Visual Studio Code and allow PlatformIO to initialize the project.
+
