@@ -183,7 +183,7 @@ FreeRTOS queues handle data transfer between tasks, while a mutex protects share
   <em>Physical hardware setup used for testing the Smart Plant Monitoring System.</em>
 </p>
 
-## 🔌 Hardware / Simulated Components
+## Hardware / Simulated Components
 
 | Component | Purpose | Implementation |
 |---|---|---|
@@ -472,7 +472,7 @@ After completing the setup:
 > The firmware can build without `src/secrets.h`, but network notifications will be disabled. The system can still perform local sensor monitoring.
 
 ---
-## 🛠️ Building the Project
+## Building the Project
 
 Open the project folder in Visual Studio Code with PlatformIO installed.
 
