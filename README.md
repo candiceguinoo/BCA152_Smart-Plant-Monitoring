@@ -26,7 +26,7 @@ Monitor soil moisture, temperature, and humidity — then receive plant-conditio
 > **Project note:** A potentiometer is currently used to simulate soil moisture, and a DHT11 is used in place of the originally intended DHT22.
 
 ---
-## 🌿 Project Overview
+## Project Overview
 
 The Smart Plant Monitoring System is an embedded application designed to monitor plant conditions using sensors connected to an ESP32 microcontroller.
 
@@ -37,14 +37,14 @@ When a confirmed status change occurs, the system generates a notification and s
 The application uses FreeRTOS tasks, queues, and a mutex-protected shared status store to organize sensor acquisition, monitoring, and notification delivery.
 
 ---
-## 🌼 At a Glance
+## At a Glance
 
-| 🌡️ Sensors | 🧠 Processing | 📬 Alerts |
+| Sensors | Processing | Alerts |
 |---|---|---|
 | Soil moisture, temperature, humidity | FreeRTOS tasks, queues, state classification | Gmail, WhatsApp, Telegram |
 
 ---
-## ✨ Features
+## Features
 
 - Soil moisture monitoring using an analog input.
 - Temperature and humidity monitoring using a DHT11 sensor.
@@ -61,7 +61,7 @@ The application uses FreeRTOS tasks, queues, and a mutex-protected shared status
 - Host-native unit testing using PlatformIO and Unity.
 
 ---
-## 🎯 Learning Objectives
+## Learning Objectives
 
 This project demonstrates the application of the following concepts:
 
@@ -79,7 +79,7 @@ This project demonstrates the application of the following concepts:
 
 ---
 
-## 🏗️ System Architecture
+## System Architecture
 
 The system uses a modular architecture for sensor acquisition, monitoring, network management, and notification delivery.
 
@@ -140,7 +140,7 @@ flowchart LR
 ```
 ---
 
-## ⚙️ FreeRTOS Architecture
+## FreeRTOS Architecture
 
 The application uses three main FreeRTOS tasks to manage sensor acquisition, monitoring, and notification delivery.
 
@@ -169,7 +169,7 @@ FreeRTOS queues handle data transfer between tasks, while a mutex protects share
 - `status_mutex` – Protects shared plant status data.
 
 --- 
-### 📸 Actual Hardware Setup
+### Actual Hardware Setup
 
 <p align="center">
   <img
@@ -196,7 +196,7 @@ FreeRTOS queues handle data transfer between tasks, while a mutex protects share
 > Some hardware components were substituted during testing. The substitutions and their reasons are documented in [`docs/hardware-substitutions.md`](docs/hardware-substitutions.md).
 
 ---
-## 📍 Pin Configuration
+## Pin Configuration
 
 | Component | ESP32 Pin | Description |
 |---|---|---|
@@ -215,7 +215,7 @@ The potentiometer uses ADC1 with 12-bit resolution and 12 dB attenuation. The AD
 > Hardware troubleshooting records and solutions are documented in [`docs/results/hardware-troubleshooting.md`](docs/results/hardware-troubleshooting.md).
 
 ---
-## ⚙️ Task Design
+## Task Design
 
 The application uses three FreeRTOS tasks to handle sensor acquisition, monitoring, and notification delivery.
 
@@ -242,7 +242,7 @@ The application uses three FreeRTOS tasks to handle sensor acquisition, monitori
 >
 > Test results: [`docs/results/t2-dry-wet.txt`](docs/results/t2-dry-wet.txt)
 
-## 🔄 Inter-Task Communication
+## Inter-Task Communication
 
 FreeRTOS queues, a mutex, and an event group allow tasks to exchange data safely and coordinate network operations.
 
@@ -259,7 +259,7 @@ FreeRTOS queues, a mutex, and an event group allow tasks to exchange data safely
 >
 > Queue messages are passed by value, so tasks do not share the same data buffer. The event group allows `notify_task` to wait for Wi-Fi and time synchronization before sending notifications.
 
-## 🌱 Soil Condition State Machine
+## Soil Condition State Machine
 
 The system classifies soil moisture into three states: `DRY`, `NORMAL`, and `WET`. After boot, the state begins as `UNKNOWN` until valid readings confirm the initial condition.
 
@@ -304,7 +304,7 @@ flowchart TD
     F --> H
 ```
 
-## 🔔 Notification Policy
+## Notification Policy
 
 The system generates notifications based on the confirmed soil condition.
 
@@ -327,7 +327,7 @@ The system generates notifications based on the confirmed soil condition.
 > - [`docs/calibration.md`](docs/calibration.md)
 
 ---
-## 📁 Repository Structure
+## Repository Structure
 
 The project is organized into modular components, application tasks, documentation, and unit tests.
 
@@ -372,7 +372,7 @@ BCA152_Smart-Plant-Monitoring/
 └── README.md                      Project documentation
 ```
 ---
-## 🚀 Getting Started
+## Getting Started
 
 Follow these steps to set up the project, configure your credentials, and prepare the ESP32 for testing.
 
@@ -504,11 +504,11 @@ pio device monitor
 
 The system was implemented and tested using a physical ESP32 DevKit V1. The screenshots show the system in operation and the successful delivery of plant monitoring notifications.
 
-## 📱 Notification Demonstrations
+## Notification Demonstrations
 
 The system sends plant monitoring alerts through **Telegram, Gmail, and WhatsApp**, as shown in the terminal logs and received messages below.
 
-### 🖥️ Notification Delivery Logs
+### Notification Delivery Logs
 
 <p align="center">
   <img src="https://github.com/user-attachments/assets/06cffedc-954e-4d2e-b3c8-c3c467bb993e"
@@ -520,7 +520,7 @@ The system sends plant monitoring alerts through **Telegram, Gmail, and WhatsApp
   <em>Terminal output showing the notification delivery process across all three channels.</em>
 </p>
 
-### 📬 Received Notifications
+### Received Notifications
 
 <table>
   <tr>
@@ -557,7 +557,7 @@ The system sends plant monitoring alerts through **Telegram, Gmail, and WhatsApp
 > Before receiving WhatsApp notifications, send a message (e.g., "Hi") from your personal WhatsApp account to the configured Meta test number to activate the 24-hour messaging window.
 
 ---
-## ✅ Unit Testing
+## Unit Testing
 
 Host-native unit tests are used to verify hardware-independent application logic without requiring the physical ESP32.
 
@@ -603,7 +603,7 @@ The screenshot below shows the successful execution of the native unit tests.
 > Test logs and detailed results are available in [`docs/results/`](docs/results/).
 
 ---
-## 🔍 Static Code Analysis
+## Static Code Analysis
 
 | Check | Result | Evidence |
 |:---|:---:|:---|
@@ -622,20 +622,20 @@ The screenshot below shows the successful execution of the native unit tests.
 > Further analysis details and reviews are available in [`docs/results/`](docs/results/).
 
 ---
-## 🧪 Functional Verification
+## Functional Verification
 
 All functional tests were performed on the physical ESP32 board. Test logs and screenshots are available in [`docs/results/`](docs/results/), while the complete test plan is documented in [`docs/test-plan.md`](docs/test-plan.md).
 
 | Test | Description | Result | Evidence |
 |:---|:---|:---:|:---|
-| T1 | Startup and sensor monitoring | ✅ PASS | [`t1-startup.txt`](docs/results/t1-startup.txt) |
-| T2 | Moisture calibration and DRY/WET classification | ✅ PASS | [`t2-dry-wet.txt`](docs/results/t2-dry-wet.txt) |
-| T3 | Invalid sensor reading detection | ✅ PASS | [`t3-invalid-adc.txt`](docs/results/t3-invalid-adc.txt), [`t3-dht-before-fix.txt`](docs/results/t3-dht-before-fix.txt), [`t3-dht-after-fix.txt`](docs/results/t3-dht-after-fix.txt) |
-| T4 | Notification policy and cool-down | ✅ PASS | [`t4-cooldown.txt`](docs/results/t4-cooldown.txt) |
+| T1 | Startup and sensor monitoring | PASS | [`t1-startup.txt`](docs/results/t1-startup.txt) |
+| T2 | Moisture calibration and DRY/WET classification | PASS | [`t2-dry-wet.txt`](docs/results/t2-dry-wet.txt) |
+| T3 | Invalid sensor reading detection | PASS | [`t3-invalid-adc.txt`](docs/results/t3-invalid-adc.txt), [`t3-dht-before-fix.txt`](docs/results/t3-dht-before-fix.txt), [`t3-dht-after-fix.txt`](docs/results/t3-dht-after-fix.txt) |
+| T4 | Notification policy and cool-down | PASS | [`t4-cooldown.txt`](docs/results/t4-cooldown.txt) |
 | T5 | Loss of connectivity | ⚠️ PARTIAL | [`t6-wifi-outage.txt`](docs/results/t6-wifi-outage.txt), [`wifi-backoff-wrong-ssid.txt`](docs/results/wifi-backoff-wrong-ssid.txt), [`wifi-connect.txt`](docs/results/wifi-connect.txt) |
-| T6 | Service error and retry handling | ✅ PASS | [`t6-service-error.txt`](docs/results/t6-service-error.txt) |
-| T7 | Gmail, WhatsApp, and Telegram delivery | ✅ PASS | [`t7-three-channel-delivery.txt`](docs/results/t7-three-channel-delivery.txt), [`telegram-esp32.png`](docs/results/telegram-esp32.png), [`gmail-email-received.png`](docs/results/gmail-email-received.png), [`whatsapp-esp32-received.png`](docs/results/whatsapp-esp32-received.png) |
-| T8 | Restart and recovery | ✅ PASS | [`t8-restart-recovery.txt`](docs/results/t8-restart-recovery.txt) |
+| T6 | Service error and retry handling | PASS | [`t6-service-error.txt`](docs/results/t6-service-error.txt) |
+| T7 | Gmail, WhatsApp, and Telegram delivery | PASS | [`t7-three-channel-delivery.txt`](docs/results/t7-three-channel-delivery.txt), [`telegram-esp32.png`](docs/results/telegram-esp32.png), [`gmail-email-received.png`](docs/results/gmail-email-received.png), [`whatsapp-esp32-received.png`](docs/results/whatsapp-esp32-received.png) |
+| T8 | Restart and recovery | PASS | [`t8-restart-recovery.txt`](docs/results/t8-restart-recovery.txt) |
 
 > [!NOTE]
 > **Service Error Testing**
@@ -643,7 +643,7 @@ All functional tests were performed on the physical ESP32 board. Test logs and s
 > HTTP 429 rate-limit handling was covered by unit tests but was not reproduced during live hardware testing.
 
 ---
-## 💡 Engineering Decisions
+## Engineering Decisions
 
 The following design decisions were made during the development of the Smart Plant Monitoring System.
 
@@ -658,7 +658,7 @@ The following design decisions were made during the development of the Smart Pla
 | **Hardware Substitution** | Uses a potentiometer and DHT11 because the originally intended capacitive soil moisture sensor and DHT22 were unavailable. |
 
 ---
-## ⚠️ Limitations
+## Limitations
 
 - The potentiometer simulates soil moisture and does not directly measure actual soil conditions.
 - The DHT11 is used instead of the DHT22 and has lower measurement precision.
@@ -670,7 +670,7 @@ The following design decisions were made during the development of the Smart Pla
 - HTTP 429 was not reproduced during the live service-error test; related retry behavior is covered by unit tests.
 
 ---
-## 🔮 Future Improvements
+## Future Improvements
 
 - Replace the potentiometer with a calibrated capacitive soil moisture sensor.
 - Use a DHT22 or more accurate temperature and humidity sensor.
@@ -682,7 +682,7 @@ The following design decisions were made during the development of the Smart Pla
 - Introduce additional monitoring and reporting features.
 
 ---
-## 📚 References and Acknowledgments
+## References and Acknowledgments
 
 ### References
 
