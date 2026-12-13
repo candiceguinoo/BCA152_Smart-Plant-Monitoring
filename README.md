@@ -500,7 +500,7 @@ pio device monitor
 > This project uses the ESP-IDF framework through PlatformIO. It does not use the Arduino framework.
 
 ---
-## 📸 Actual Implementation and Notification Demonstration
+## Actual Implementation and Notification Demonstration
 
 The system was implemented and tested using a physical ESP32 DevKit V1. The screenshots show the system in operation and the successful delivery of plant monitoring notifications.
 
