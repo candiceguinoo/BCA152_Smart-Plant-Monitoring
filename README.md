@@ -686,6 +686,7 @@ The following design decisions were made during the development of the Smart Pla
 
 ### References
 
+
 - Espressif ESP-IDF Programming Guide: [https://docs.espressif.com/projects/esp-idf/](https://docs.espressif.com/projects/esp-idf/)
 - PlatformIO ESP-IDF Documentation: [https://docs.platformio.org/en/latest/frameworks/espidf.html](https://docs.platformio.org/en/latest/frameworks/espidf.html)
 - Telegram Bot API: [https://core.telegram.org/bots/api](https://core.telegram.org/bots/api)
