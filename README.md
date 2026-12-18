@@ -611,6 +611,12 @@ The screenshot below shows the successful execution of the native unit tests.
 | PlatformIO `pio check` with `unusedFunction` | 7 low-severity items, reviewed as false positives | [`static-analysis-unused.txt`](docs/results/static-analysis-unused.txt), [`static-analysis-pio-check.txt`](docs/results/static-analysis-pio-check.txt) |
 | Compiler warnings (`-Wall -Wextra`) during clean rebuild | 0 warnings | [`compiler-warnings.txt`](docs/results/compiler-warnings.txt), [`compiler-build-full.txt`](docs/results/compiler-build-full.txt) |
 
+### Static Code Analysis Result
+
+<p align="center">
+  <img src="https://github.com/user-attachments/assets/01f3726e-1889-4e65-bf32-d83f7a07f57d" width="350" alt="Static code analysis result" />
+</p>
+
 > [!NOTE]
 > **Analysis Scope**
 >
